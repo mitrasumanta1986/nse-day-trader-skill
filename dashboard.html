@@ -175,6 +175,12 @@
     <div id="fno"></div>
   </section>
 
+  <section class="card" style="margin-bottom:16px">
+    <h2>Market analysis <span class="tiny" id="noteStamp" style="float:right;text-transform:none;letter-spacing:0"></span></h2>
+    <ol id="note" style="margin:0;padding-left:22px;font-size:13.5px;line-height:2"></ol>
+    <div class="tiny" id="noteSrc" style="margin-top:10px"></div>
+  </section>
+
 </main>
 
 <footer>
@@ -221,6 +227,7 @@ async function load(){
   try { S.fii = await fetchJson('reports/fii/fii.json'); } catch(e){}
   try { S.options = await fetchJson('reports/options/options.json'); } catch(e){}
   try { S.fno = await fetchJson('reports/fno/watchlist.json'); } catch(e){}
+  try { S.note = await fetchJson('reports/analysis/note.json'); } catch(e){}
 
   if(missing.length){
     banner('<b>No report data yet.</b> Run <code>START-NSE-Trader.bat</code> and pick option [1] or [3], then reload this page. ' +
@@ -231,6 +238,21 @@ async function load(){
   renderOptions();
   renderFii();
   renderFno();
+  renderNote();
+}
+
+/* ---------- market analysis ---------- */
+function renderNote(){
+  const n = S.note;
+  const el = document.getElementById('note');
+  if(!n || !n.lines || !n.lines.length){
+    el.innerHTML = '<li style="color:var(--dim)">No analysis yet. Run <code>python tools/market_note.py</code>.</li>';
+    return;
+  }
+  el.innerHTML = n.lines.map(l => `<li>${esc(l)}</li>`).join('');
+  document.getElementById('noteStamp').textContent =
+    (n.generated_ist || '').replace('T',' ').slice(0,16) + ' IST';
+  document.getElementById('noteSrc').textContent = n.source_note || '';
 }
 
 /* ---------- options ---------- */

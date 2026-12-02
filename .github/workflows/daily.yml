@@ -42,6 +42,10 @@ jobs:
         continue-on-error: true
         run: python tools/option_chain.py --out reports/options
 
+      - name: Market analysis note
+        continue-on-error: true
+        run: python tools/market_note.py
+
       - name: F&O long and short scan
         continue-on-error: true
         run: python tools/fno_scanner.py --top 10 --out reports/fno
