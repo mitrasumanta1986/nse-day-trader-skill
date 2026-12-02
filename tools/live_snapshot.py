@@ -1,8 +1,14 @@
 #!/usr/bin/env python3
-"""Fast NIFTY / BANKNIFTY / India VIX snapshot for the live feed.
+"""Fast index and commodity snapshot for the live feed.
 
-Deliberately tiny: three quotes, no breadth scan, no sector sweep. Runs in a few
-seconds so it can go on a 5-minute schedule without holding a runner.
+Nine instruments: NIFTY 50, BANK NIFTY, SENSEX, NIFTY MIDCAP 50, NIFTY SMALLCAP,
+India VIX, gold, silver and Brent crude.
+
+Fetches Yahoo directly rather than through the pack's ``nsemkt`` helper, because
+that helper appends a ``.NS`` suffix meant for NSE equities, which breaks index
+and commodity symbols like ``^BSESN`` and ``GC=F``.
+
+Runs in a couple of seconds so it can sit on a 5-minute schedule.
 """
 
 from __future__ import annotations
@@ -10,18 +16,42 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
-import sys
-
-HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-MARKET = os.path.join(ROOT, ".agents", "skills", "nse-trader-market", "scripts")
-if MARKET not in sys.path:
-    sys.path.insert(0, MARKET)
-
-import nsemkt  # noqa: E402
+import urllib.parse
+import urllib.request
 
 IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
-SYMBOLS = [("NIFTY 50", "^NSEI"), ("BANK NIFTY", "^NSEBANK"), ("INDIA VIX", "^INDIAVIX")]
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/126.0 Safari/537.36")
+
+# label, yahoo symbol, unit
+INSTRUMENTS = [
+    ("NIFTY 50", "^NSEI", ""),
+    ("BANK NIFTY", "^NSEBANK", ""),
+    ("SENSEX", "^BSESN", ""),
+    ("NIFTY MIDCAP 50", "^NSEMDCP50", ""),
+    # ^CNXSC has a data gap on Yahoo, so the smallcap line uses the Nifty
+    # Smallcap 250 ETF as a proxy. Labelled as such on the dashboard.
+    ("SMALLCAP 250 (ETF)", "HDFCSML250.NS", ""),
+    ("INDIA VIX", "^INDIAVIX", ""),
+    ("GOLD (COMEX)", "GC=F", "$"),
+    ("SILVER (COMEX)", "SI=F", "$"),
+    ("BRENT CRUDE", "BZ=F", "$"),
+]
+
+
+def yahoo(symbol: str, interval: str, range_: str) -> list[tuple[int, float]]:
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/"
+           f"{urllib.parse.quote(symbol)}?range={range_}&interval={interval}")
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        data = json.load(resp)
+    result = (data.get("chart") or {}).get("result") or []
+    if not result:
+        return []
+    res = result[0]
+    stamps = res.get("timestamp") or []
+    closes = ((res.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
+    return [(t, c) for t, c in zip(stamps, closes) if c is not None]
 
 
 def session_state(now: dt.datetime) -> str:
@@ -35,41 +65,42 @@ def session_state(now: dt.datetime) -> str:
     return "OPEN"
 
 
+def quote_for(label: str, symbol: str, unit: str) -> dict:
+    daily = yahoo(symbol, "1d", "1mo")
+    if len(daily) < 2:
+        raise ValueError("not enough daily bars")
+    prev_close = daily[-2][1]
+    price, bar_ts, intraday = daily[-1][1], daily[-1][0], False
+
+    try:
+        intra = yahoo(symbol, "5m", "1d")
+        if intra:
+            price, bar_ts, intraday = intra[-1][1], intra[-1][0], True
+    except Exception:
+        pass
+
+    chg = (price / prev_close - 1) * 100 if prev_close else None
+    return {
+        "label": label,
+        "symbol": symbol,
+        "unit": unit,
+        "close": round(price, 2),
+        "prev_close": round(prev_close, 2),
+        "change_pct": round(chg, 2) if chg is not None else None,
+        "bar_time": dt.datetime.fromtimestamp(bar_ts, IST).isoformat(timespec="minutes") if bar_ts else None,
+        "intraday": intraday,
+    }
+
+
 def main() -> None:
     now = dt.datetime.now(IST)
-    rows = []
-    errors = []
+    rows, errors = [], []
 
-    for label, symbol in SYMBOLS:
+    for label, symbol, unit in INSTRUMENTS:
         try:
-            daily = nsemkt.yahoo_chart(symbol, "1d", "5d").get("bars") or []
-            if len(daily) < 2:
-                raise ValueError("not enough daily bars")
-            prev_close = daily[-2]["c"]
-            fallback = daily[-1]["c"]
-
-            # Intraday 5-minute bars give the current price while the market is
-            # open; outside hours the last daily close is the honest number.
-            price, bar_time, intraday = fallback, str(daily[-1].get("t")), False
-            try:
-                intra = nsemkt.yahoo_chart(symbol, "5m", "1d").get("bars") or []
-                if intra:
-                    price, bar_time, intraday = intra[-1]["c"], str(intra[-1].get("t")), True
-            except Exception:
-                pass
-
-            chg = (price / prev_close - 1) * 100 if prev_close else None
-            rows.append({
-                "label": label,
-                "symbol": symbol,
-                "close": round(price, 2),
-                "prev_close": round(prev_close, 2),
-                "change_pct": round(chg, 2) if chg is not None else None,
-                "bar_time": bar_time,
-                "intraday": intraday,
-            })
+            rows.append(quote_for(label, symbol, unit))
         except Exception as exc:
-            errors.append(f"{symbol}: {exc}")
+            errors.append(f"{label} ({symbol}): {exc}")
 
     payload = {
         "generated_ist": now.isoformat(timespec="seconds"),
@@ -85,8 +116,10 @@ def main() -> None:
         json.dump(payload, fh, indent=1)
 
     for r in rows:
-        print(f"  {r['label']:<11} {r['close']:>10,.2f}  {r['change_pct']:+.2f}%")
-    print(f"  session {payload['session']}  ->  {path}")
+        print(f"  {r['label']:<17} {r['unit']}{r['close']:>12,.2f}  "
+              f"{(r['change_pct'] if r['change_pct'] is not None else 0):+.2f}%"
+              f"{'' if r['intraday'] else '  (close)'}")
+    print(f"  session {payload['session']}  ->  {path}  ({len(rows)}/{len(INSTRUMENTS)})")
     for e in errors:
         print(f"  warning: {e}")
 

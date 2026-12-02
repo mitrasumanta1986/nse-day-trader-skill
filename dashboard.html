@@ -112,11 +112,6 @@
 <main>
   <div id="banner" class="warn" style="display:none"></div>
 
-  <section class="card" style="margin-bottom:16px" id="liveCard">
-    <h2>Live <span id="liveSession" class="pill" style="font-size:10px;padding:1px 7px">-</span>
-      <span class="tiny" id="liveStamp" style="float:right;text-transform:none;letter-spacing:0"></span></h2>
-    <div class="grid g3" id="liveQuotes"></div>
-  </section>
 
   <div class="grid g2" style="margin-bottom:16px">
     <section class="card">
@@ -143,7 +138,7 @@
     </section>
 
     <section class="card">
-      <h2>Indices</h2>
+      <h2>Indices <span class="tiny" id="liveStamp" style="float:right;text-transform:none;letter-spacing:0"></span></h2>
       <div class="grid g3" id="indexCards"></div>
     </section>
   </div>
@@ -351,19 +346,6 @@ function renderMarket(){
   document.getElementById('snapshot').textContent = (m.snapshot_type || '-').replace(/_/g,' ');
   document.getElementById('interpretation').textContent = m.interpretation || '';
 
-  const cards = [];
-  for(const k of ['nifty','bank','vix']){
-    const x = m[k]; if(!x) continue;
-    cards.push(`<div>
-      <div class="tiny">${esc(x.label)}</div>
-      <div class="big ${cls(x.change_1d_pct)}">${fmt(x.close)}</div>
-      <div class="tiny ${cls(x.change_1d_pct)}">${pct(x.change_1d_pct)} today</div>
-      <div class="tiny" style="margin-top:6px">5D ${pct(x.change_5d_pct)} · 20D ${pct(x.change_20d_pct)}</div>
-      <div class="tiny">${esc(x.trend || '')} · 20DMA ${x.above_sma20 ? 'above':'below'}</div>
-    </div>`);
-  }
-  document.getElementById('indexCards').innerHTML = cards.join('');
-
   const b = m.breadth;
   if(b){
     const ap = b.advancers_pct ?? 0;
@@ -391,11 +373,21 @@ function renderMarket(){
 
   const s = m.sectors;
   if(s){
-    const rows = [...(s.leaders||[])].map(x =>
-      `<div class="kv"><span>${esc(x.label)}</span><b class="${cls(x.change_1d_pct)}">${pct(x.change_1d_pct)}</b></div>`);
+    const list = [...(s.all || s.leaders || [])].sort((a,b) => (b.change_1d_pct||0) - (a.change_1d_pct||0));
+    const widest = Math.max(1, ...list.map(x => Math.abs(x.change_1d_pct||0)));
+    const rows = list.map(x => {
+      const v = x.change_1d_pct || 0;
+      const w = Math.max(3, Math.round(Math.abs(v) / widest * 100));
+      return `<div style="margin-bottom:8px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>${esc(x.label)} <span style="color:#5d6b7d">${fmt(x.change_20d_pct,1)}% 20D</span></span>
+          <b class="${cls(v)}">${pct(v)}</b></div>
+        <div class="bar"><i style="width:${w}%;background:${v>=0?'var(--green)':'var(--red)'}"></i></div>
+      </div>`;
+    }).join('');
     document.getElementById('sectors').innerHTML =
-      `<div class="tiny" style="margin-bottom:8px">${s.positive ?? 0} up / ${s.negative ?? 0} down · avg ${pct(s.average_change_pct)}</div>` +
-      (rows.length ? rows.join('') : '<div class="empty">No sector data.</div>');
+      `<div class="tiny" style="margin-bottom:10px">${s.positive ?? 0} up / ${s.negative ?? 0} down · avg ${pct(s.average_change_pct)} · ${list.length} sectors</div>` +
+      (rows || '<div class="empty">No sector data.</div>');
   } else {
     document.getElementById('sectors').innerHTML = '<div class="empty">Sectors skipped in this run.</div>';
   }
@@ -438,23 +430,36 @@ async function loadLive(){
   let d = null;
   try { d = await fetchJson(LIVE_LOCAL); }
   catch(e){ try { d = await fetchJson(LIVE_REMOTE); } catch(_){ } }
-  if(!d){ return false; }
+  if(!d){ if(S.market) renderIndexFallback(S.market); return false; }
   renderLive(d);
   return true;
 }
 
 function renderLive(d){
   const q = d.quotes || [];
-  document.getElementById('liveSession').textContent = (d.session || '').replace('_',' ');
   document.getElementById('liveStamp').textContent =
-    'updated ' + (d.generated_ist || '').replace('T',' ').slice(0,16) + ' IST';
-  document.getElementById('liveQuotes').innerHTML = q.length ? q.map(x => `
+    (d.session || '').replace('_',' ') + ' · ' +
+    (d.generated_ist || '').replace('T',' ').slice(0,16) + ' IST';
+  document.getElementById('indexCards').innerHTML = q.length ? q.map(x => `
     <div>
       <div class="tiny">${esc(x.label)}</div>
-      <div class="big ${cls(x.change_pct)}">${fmt(x.close)}</div>
+      <div class="big ${cls(x.change_pct)}">${x.unit||''}${fmt(x.close)}</div>
       <div class="tiny ${cls(x.change_pct)}">${pct(x.change_pct)}</div>
     </div>`).join('')
     : '<div class="empty">Live feed unavailable.</div>';
+}
+
+function renderIndexFallback(m){
+  const cards = [];
+  for(const k of ['nifty','bank','vix']){
+    const x = m[k]; if(!x) continue;
+    cards.push(`<div>
+      <div class="tiny">${esc(x.label)}</div>
+      <div class="big ${cls(x.change_1d_pct)}">${fmt(x.close)}</div>
+      <div class="tiny ${cls(x.change_1d_pct)}">${pct(x.change_1d_pct)} today</div>
+    </div>`);
+  }
+  document.getElementById('indexCards').innerHTML = cards.join('');
 }
 
 /* ---------- init ---------- */
