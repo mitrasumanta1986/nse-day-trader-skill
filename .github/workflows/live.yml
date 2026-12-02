@@ -1,0 +1,42 @@
+name: Live feed (5 min)
+
+on:
+  schedule:
+    # Every 5 minutes, 08:30-16:25 IST, Mon-Fri (03:30-10:55 UTC)
+    - cron: "*/5 3-10 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: live-feed
+  cancel-in-progress: true
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Snapshot indices
+        run: python tools/live_snapshot.py
+
+      - name: Publish snapshot branch
+        run: |
+          mkdir -p /tmp/live/reports/live
+          cp reports/live/live.json /tmp/live/reports/live/live.json
+          cd /tmp/live
+          git init -q
+          git checkout -q -b live-data
+          git add -A
+          git -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -qm "live snapshot $(date -u +%H:%MZ)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" live-data

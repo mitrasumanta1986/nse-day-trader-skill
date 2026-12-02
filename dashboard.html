@@ -112,6 +112,12 @@
 <main>
   <div id="banner" class="warn" style="display:none"></div>
 
+  <section class="card" style="margin-bottom:16px" id="liveCard">
+    <h2>Live <span id="liveSession" class="pill" style="font-size:10px;padding:1px 7px">-</span>
+      <span class="tiny" id="liveStamp" style="float:right;text-transform:none;letter-spacing:0"></span></h2>
+    <div class="grid g3" id="liveQuotes"></div>
+  </section>
+
   <div class="grid g2" style="margin-bottom:16px">
     <section class="card">
       <h2>Market health</h2>
@@ -424,8 +430,41 @@ function renderScan(){
     <div class="tiny" style="margin-top:10px">${esc(w.data_note||'')}</div>`;
 }
 
+/* ---------- live feed ---------- */
+const LIVE_LOCAL = 'reports/live/live.json';
+const LIVE_REMOTE = 'https://raw.githubusercontent.com/mitrasumanta1986/nse-day-trader-skill/live-data/reports/live/live.json';
+
+async function loadLive(){
+  let d = null;
+  try { d = await fetchJson(LIVE_LOCAL); }
+  catch(e){ try { d = await fetchJson(LIVE_REMOTE); } catch(_){ } }
+  if(!d){ return false; }
+  renderLive(d);
+  return true;
+}
+
+function renderLive(d){
+  const q = d.quotes || [];
+  document.getElementById('liveSession').textContent = (d.session || '').replace('_',' ');
+  document.getElementById('liveStamp').textContent =
+    'updated ' + (d.generated_ist || '').replace('T',' ').slice(0,16) + ' IST';
+  document.getElementById('liveQuotes').innerHTML = q.length ? q.map(x => `
+    <div>
+      <div class="tiny">${esc(x.label)}</div>
+      <div class="big ${cls(x.change_pct)}">${fmt(x.close)}</div>
+      <div class="tiny ${cls(x.change_pct)}">${pct(x.change_pct)}</div>
+    </div>`).join('')
+    : '<div class="empty">Live feed unavailable.</div>';
+}
+
 /* ---------- init ---------- */
+const every = (fn, ms) => setInterval(() => { if(!document.hidden) fn(); }, ms);
+
 load();
+loadLive();
+every(loadLive, 60 * 1000);          // quotes: every minute
+every(load, 5 * 60 * 1000);          // full reports: every 5 minutes
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ loadLive(); } });
 </script>
 </body>
 </html>
