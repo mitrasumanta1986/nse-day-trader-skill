@@ -1,0 +1,101 @@
+{
+ "generated_ist": "2026-12-02T22:11:28+05:30",
+ "session": "POST_CLOSE",
+ "quotes": [
+  {
+   "label": "NIFTY 50",
+   "symbol": "^NSEI",
+   "unit": "",
+   "close": 25670.0,
+   "prev_close": 25893.25,
+   "change_pct": -0.86,
+   "bar_time": "2026-12-02T15:30+05:30",
+   "intraday": true
+  },
+  {
+   "label": "BANK NIFTY",
+   "symbol": "^NSEBANK",
+   "unit": "",
+   "close": 63785.55,
+   "prev_close": 64168.05,
+   "change_pct": -0.6,
+   "bar_time": "2026-12-02T15:30+05:30",
+   "intraday": true
+  },
+  {
+   "label": "SENSEX",
+   "symbol": "^BSESN",
+   "unit": "",
+   "close": 83630.69,
+   "prev_close": 84483.08,
+   "change_pct": -1.01,
+   "bar_time": "2026-12-02T15:30+05:30",
+   "intraday": true
+  },
+  {
+   "label": "NIFTY MIDCAP 50",
+   "symbol": "^NSEMDCP50",
+   "unit": "",
+   "close": 17948.3,
+   "prev_close": 18147.6,
+   "change_pct": -1.1,
+   "bar_time": "2026-12-02T15:30+05:30",
+   "intraday": true
+  },
+  {
+   "label": "INDIA VIX",
+   "symbol": "^INDIAVIX",
+   "unit": "",
+   "close": 16.09,
+   "prev_close": 15.77,
+   "change_pct": 2.06,
+   "bar_time": "2026-12-02T15:30+05:30",
+   "intraday": true
+  },
+  {
+   "label": "USD / INR",
+   "symbol": "INR=X",
+   "unit": "Rs ",
+   "close": 92.97,
+   "prev_close": 92.27,
+   "change_pct": 0.76,
+   "bar_time": "2026-12-02T20:15+05:30",
+   "intraday": true
+  },
+  {
+   "label": "BRENT CRUDE",
+   "symbol": "BZ=F",
+   "unit": "$",
+   "close": 92.13,
+   "prev_close": 94.79,
+   "change_pct": -2.81,
+   "bar_time": "2026-12-02T22:01+05:30",
+   "intraday": true
+  },
+  {
+   "label": "SMALLCAP 50",
+   "symbol": "BS:NIFTYSMALLCAP50",
+   "unit": "",
+   "close": 10072.6,
+   "change_pct": -0.44,
+   "note": "Business Standard"
+  },
+  {
+   "label": "GOLD (MCX)",
+   "symbol": "MCX:GOLD",
+   "unit": "Rs ",
+   "close": 124390.0,
+   "change_pct": 1.28,
+   "note": "per 10 g - 04 Dec 2026 contract"
+  },
+  {
+   "label": "SILVER (MCX)",
+   "symbol": "MCX:SILVER",
+   "unit": "Rs ",
+   "close": 152464.0,
+   "change_pct": 1.99,
+   "note": "per kg - 04 Dec 2026 contract"
+  }
+ ],
+ "errors": []
+}
