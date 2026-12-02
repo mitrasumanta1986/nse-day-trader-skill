@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSE Day Trader - Dashboard</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#131a22; --panel2:#182230; --line:#22303f;
+    --txt:#e6edf3; --dim:#8b9bb0; --green:#2fbf71; --red:#e5484d;
+    --amber:#e5a50a; --blue:#4a9eff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--txt);
+    font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  header{
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    padding:14px 22px; background:var(--panel); border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:20;
+  }
+  header h1{font-size:16px; margin:0; letter-spacing:.5px; font-weight:600}
+  header h1 span{color:var(--green)}
+  .pill{
+    font-size:11px; padding:3px 9px; border-radius:999px; background:var(--panel2);
+    border:1px solid var(--line); color:var(--dim); letter-spacing:.4px;
+  }
+  .pill.live{color:var(--green); border-color:#1d5c3a}
+  .spacer{flex:1}
+  main{max-width:1240px; margin:0 auto; padding:22px}
+  .grid{display:grid; gap:16px}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
+  section.card{
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:12px; padding:16px 18px;
+  }
+  section.card h2{
+    font-size:12px; text-transform:uppercase; letter-spacing:1.2px;
+    color:var(--dim); margin:0 0 14px; font-weight:600;
+  }
+  .score-wrap{display:flex; align-items:center; gap:22px; flex-wrap:wrap}
+  .gauge{position:relative; width:132px; height:132px; flex:none}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge .val{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+  .gauge .val b{font-size:30px; line-height:1}
+  .gauge .val small{color:var(--dim); font-size:10px; letter-spacing:1px}
+  .meta{font-size:12.5px; color:var(--dim); line-height:1.9}
+  .meta b{color:var(--txt); font-weight:600}
+  .kv{display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed var(--line); font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .up{color:var(--green)} .down{color:var(--red)} .amber{color:var(--amber)}
+  .big{font-size:22px; font-weight:600}
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th{
+    text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.9px;
+    color:var(--dim); padding:6px 8px; border-bottom:1px solid var(--line); font-weight:600;
+  }
+  td{padding:8px 8px; border-bottom:1px solid #1a2431}
+  tr:last-child td{border-bottom:0}
+  .tag{
+    display:inline-block; font-size:10.5px; padding:2px 7px; margin:1px 3px 1px 0;
+    border-radius:5px; background:#1e2b3a; color:#9dc0e0; border:1px solid #2a3b4d;
+  }
+  .empty{color:var(--dim); font-size:13px; padding:10px 0}
+  input,select,button{font-family:inherit; font-size:13px}
+  input,select{
+    width:100%; background:#0e151c; border:1px solid var(--line); color:var(--txt);
+    padding:8px 10px; border-radius:8px; outline:none;
+  }
+  input:focus,select:focus{border-color:var(--blue)}
+  label.f{display:block; font-size:11px; color:var(--dim); margin:0 0 5px; letter-spacing:.4px}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px}
+  button{
+    background:var(--green); color:#04170d; border:0; padding:9px 16px;
+    border-radius:8px; font-weight:600; cursor:pointer;
+  }
+  button:hover{filter:brightness(1.08)}
+  button.ghost{background:transparent; color:var(--dim); border:1px solid var(--line)}
+  button.ghost:hover{color:var(--txt); border-color:var(--dim)}
+  .out{
+    margin-top:12px; background:#0e151c; border:1px solid var(--line);
+    border-radius:8px; padding:12px 14px; font-size:13px; line-height:1.9;
+  }
+  .chk{display:flex; gap:9px; align-items:flex-start; padding:7px 0; font-size:13px; color:#c8d4e0}
+  .chk input{width:auto; margin-top:2px; accent-color:var(--green)}
+  .chk.done{color:var(--dim); text-decoration:line-through}
+  .bar{height:7px; border-radius:6px; background:#1b2733; overflow:hidden; margin:6px 0 2px}
+  .bar i{display:block; height:100%; border-radius:6px; background:var(--green)}
+  .warn{
+    background:#2a2010; border:1px solid #4d3c14; color:#e3c483;
+    padding:10px 14px; border-radius:8px; font-size:12.5px; margin-bottom:16px;
+  }
+  footer{color:#5d6b7d; font-size:11.5px; padding:26px 22px 40px; text-align:center; line-height:1.9}
+  .tiny{font-size:11px; color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <h1>NSE DAY TRADER <span>DASHBOARD</span></h1>
+  <span class="pill" id="sessionPill">LAST_COMPLETED_SESSION</span>
+  <span class="pill" id="asOfPill">as of 2026-12-02</span>
+  <div class="spacer"></div>
+  <a href="news.html" style="color:var(--blue);font-size:12.5px;text-decoration:none">News →</a>
+  <span class="tiny" id="stamp">generated 2026-12-02 22:57 IST</span>
+</header>
+
+<main>
+  <div id="banner" class="warn" style="display:none"></div>
+
+
+  <div class="grid g2" style="margin-bottom:16px">
+    <section class="card">
+      <h2>Market health</h2>
+      <div class="score-wrap">
+        <div class="gauge">
+          <svg width="132" height="132" viewBox="0 0 132 132">
+            <circle cx="66" cy="66" r="57" fill="none" stroke="#1b2733" stroke-width="11"></circle>
+            <circle id="arc" cx="66" cy="66" r="57" fill="none" stroke="var(--green)" stroke-width="11" stroke-linecap="round" stroke-dasharray="358" stroke-dashoffset="358" style="stroke-dashoffset: 152.15; stroke: var(--amber);"></circle>
+          </svg>
+          <div class="val"><b id="scoreVal">58</b><small>OF 100</small></div>
+        </div>
+        <div style="flex:1; min-width:200px">
+          <div class="kv"><span>Label</span><b id="scoreLabel">NEUTRAL</b></div>
+          <div class="kv"><span>Data confidence</span><b id="confidence">MEDIUM</b></div>
+          <div class="kv"><span>Universe scanned</span><b id="universe">100 / 100</b></div>
+          <div class="kv"><span>Snapshot</span><b id="snapshot">LAST COMPLETED SESSION</b></div>
+        </div>
+      </div>
+      <div class="meta" style="margin-top:14px" id="interpretation">Signals are mixed; prioritize selectivity and defined risk.</div>
+      <div id="scoreParts" style="margin-top:12px"><div class="tiny" style="margin-bottom:6px">Score components</div><div style="margin-bottom:7px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>NIFTY trend</span><span>21.0 / 25</span></div>
+        <div class="bar"><i style="width:84%;background:var(--green)"></i></div>
+      </div><div style="margin-bottom:7px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>Breadth</span><span>15.8 / 35</span></div>
+        <div class="bar"><i style="width:45%;background:var(--green)"></i></div>
+      </div><div style="margin-bottom:7px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>Volatility</span><span>8.0 / 15</span></div>
+        <div class="bar"><i style="width:53%;background:var(--green)"></i></div>
+      </div><div style="margin-bottom:7px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>Bank confirmation</span><span>8.0 / 10</span></div>
+        <div class="bar"><i style="width:80%;background:var(--green)"></i></div>
+      </div><div style="margin-bottom:7px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>Sector participation</span><span>1.8 / 10</span></div>
+        <div class="bar"><i style="width:18%;background:var(--green)"></i></div>
+      </div><div style="margin-bottom:7px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>Institutional flows</span><span>- / 5</span></div>
+        <div class="bar"><i style="width:0%;background:#39485a"></i></div>
+      </div></div>
+    </section>
+
+    <section class="card">
+      <h2>Indices <span class="tiny" id="liveStamp" style="float:right;text-transform:none;letter-spacing:0">POST CLOSE · 2026-12-02 22:11 IST</span></h2>
+      <div class="grid g3" id="indexCards">
+    <div>
+      <div class="tiny">NIFTY 50</div>
+      <div class="big down">25,670</div>
+      <div class="tiny down">-0.86%</div>
+      
+    </div>
+    <div>
+      <div class="tiny">BANK NIFTY</div>
+      <div class="big down">63,786</div>
+      <div class="tiny down">-0.60%</div>
+      
+    </div>
+    <div>
+      <div class="tiny">SENSEX</div>
+      <div class="big down">83,631</div>
+      <div class="tiny down">-1.01%</div>
+      
+    </div>
+    <div>
+      <div class="tiny">NIFTY MIDCAP 50</div>
+      <div class="big down">17,948</div>
+      <div class="tiny down">-1.10%</div>
+      
+    </div>
+    <div>
+      <div class="tiny">INDIA VIX</div>
+      <div class="big up">16.09</div>
+      <div class="tiny up">+2.06%</div>
+      
+    </div>
+    <div>
+      <div class="tiny">USD / INR</div>
+      <div class="big up">Rs 92.97</div>
+      <div class="tiny up">+0.76%</div>
+      
+    </div>
+    <div>
+      <div class="tiny">BRENT CRUDE</div>
+      <div class="big down">$92.13</div>
+      <div class="tiny down">-2.81%</div>
+      
+    </div>
+    <div>
+      <div class="tiny">SMALLCAP 50</div>
+      <div class="big down">10,073</div>
+      <div class="tiny down">-0.44%</div>
+      <div class="tiny" style="color:#5d6b7d">Business Standard</div>
+    </div>
+    <div>
+      <div class="tiny">GOLD (MCX)</div>
+      <div class="big up">Rs 1,24,390</div>
+      <div class="tiny up">+1.28%</div>
+      <div class="tiny" style="color:#5d6b7d">per 10 g - 04 Dec 2026 contract</div>
+    </div>
+    <div>
+      <div class="tiny">SILVER (MCX)</div>
+      <div class="big up">Rs 1,52,464</div>
+      <div class="tiny up">+1.99%</div>
+      <div class="tiny" style="color:#5d6b7d">per kg - 04 Dec 2026 contract</div>
+    </div></div>
+    </section>
+  </div>
+
+  <div class="grid g2" style="margin-bottom:16px">
+    <section class="card">
+      <h2>Breadth</h2>
+      <div id="breadth">
+      <div class="kv"><span>Advancers</span><b class="up">24</b></div>
+      <div class="kv"><span>Decliners</span><b class="down">69</b></div>
+      <div class="kv"><span>Unchanged</span><b>7</b></div>
+      <div style="margin-top:10px">
+        <div class="tiny">Advance / decline: 24.0% advancing</div>
+        <div class="bar"><i style="width:24%"></i></div>
+      </div>
+      <div class="kv"><span>Above 20 DMA</span><b>50.0%</b></div>
+      <div class="kv"><span>Above 50 DMA</span><b>72.0%</b></div>
+      <div class="kv"><span>Coverage</span><b>100.0%</b></div></div>
+    </section>
+    <section class="card">
+      <h2>Sector rotation</h2>
+      <div id="sectors"><div class="tiny" style="margin-bottom:10px">1 up / 7 down · avg -0.81% · 9 sectors</div><div style="margin-bottom:8px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>NIFTY AUTO <span style="color:#5d6b7d">9.5% 20D</span></span>
+          <b class="up">+0.08%</b></div>
+        <div class="bar"><i style="width:4%;background:var(--green)"></i></div>
+      </div><div style="margin-bottom:8px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>NIFTY PHARMA <span style="color:#5d6b7d">9.3% 20D</span></span>
+          <b class="up">+0.03%</b></div>
+        <div class="bar"><i style="width:3%;background:var(--green)"></i></div>
+      </div><div style="margin-bottom:8px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>NIFTY METAL <span style="color:#5d6b7d">-2.2% 20D</span></span>
+          <b class="down">-0.16%</b></div>
+        <div class="bar"><i style="width:7%;background:var(--red)"></i></div>
+      </div><div style="margin-bottom:8px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>NIFTY PSU BANK <span style="color:#5d6b7d">14.8% 20D</span></span>
+          <b class="down">-0.44%</b></div>
+        <div class="bar"><i style="width:20%;background:var(--red)"></i></div>
+      </div><div style="margin-bottom:8px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>NIFTY ENERGY <span style="color:#5d6b7d">2.2% 20D</span></span>
+          <b class="down">-0.86%</b></div>
+        <div class="bar"><i style="width:38%;background:var(--red)"></i></div>
+      </div><div style="margin-bottom:8px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>NIFTY REALTY <span style="color:#5d6b7d">16.6% 20D</span></span>
+          <b class="down">-1.02%</b></div>
+        <div class="bar"><i style="width:46%;background:var(--red)"></i></div>
+      </div><div style="margin-bottom:8px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>NIFTY INFRA <span style="color:#5d6b7d">3.6% 20D</span></span>
+          <b class="down">-1.20%</b></div>
+        <div class="bar"><i style="width:54%;background:var(--red)"></i></div>
+      </div><div style="margin-bottom:8px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>NIFTY FMCG <span style="color:#5d6b7d">11.2% 20D</span></span>
+          <b class="down">-1.45%</b></div>
+        <div class="bar"><i style="width:65%;background:var(--red)"></i></div>
+      </div><div style="margin-bottom:8px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>NIFTY IT <span style="color:#5d6b7d">0.3% 20D</span></span>
+          <b class="down">-2.24%</b></div>
+        <div class="bar"><i style="width:100%;background:var(--red)"></i></div>
+      </div></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-bottom:16px">
+    <h2>Watchlist - latest scan</h2>
+    <div id="watchlist"><table><thead><tr>
+      <th>Symbol</th><th>LTP</th><th>Chg</th><th>Setup</th><th>Score</th>
+      <th>RSI14</th><th>Vol</th><th>Pivot</th><th>Stop hint</th>
+    </tr></thead><tbody><tr>
+      <td><b>TRENT</b></td>
+      <td>3,450.00</td>
+      <td class="up">+3.76%</td>
+      <td><span class="tag">20D BREAKOUT</span><span class="tag">BULL FLAG</span></td>
+      <td>94</td>
+      <td>73.7</td>
+      <td>2.77x</td>
+      <td>3,358.00</td>
+      <td class="down">3,362.85</td>
+    </tr><tr>
+      <td><b>HAL</b></td>
+      <td>5,460.00</td>
+      <td class="up">+0.92%</td>
+      <td><span class="tag">20D BREAKOUT</span><span class="tag">52W HIGH PROX</span></td>
+      <td>68</td>
+      <td>73.9</td>
+      <td>1.48x</td>
+      <td>5,430.50</td>
+      <td class="down">5,323.50</td>
+    </tr><tr>
+      <td><b>BOSCHLTD</b></td>
+      <td>53,810.00</td>
+      <td class="up">+0.02%</td>
+      <td><span class="tag">20D BREAKOUT</span><span class="tag">52W HIGH PROX</span></td>
+      <td>67</td>
+      <td>71.7</td>
+      <td>1.31x</td>
+      <td>53,985.00</td>
+      <td class="down">52,486.00</td>
+    </tr><tr>
+      <td><b>DIVISLAB</b></td>
+      <td>12,450.00</td>
+      <td class="up">+2.60%</td>
+      <td><span class="tag">20D BREAKOUT</span><span class="tag">52W HIGH PROX</span></td>
+      <td>64</td>
+      <td>78.7</td>
+      <td>0.81x</td>
+      <td>12,162.00</td>
+      <td class="down">12,118.90</td>
+    </tr><tr>
+      <td><b>ABB</b></td>
+      <td>7,450.00</td>
+      <td class="up">+1.50%</td>
+      <td><span class="tag">20D BREAKOUT</span></td>
+      <td>51</td>
+      <td>67.2</td>
+      <td>1.38x</td>
+      <td>7,388.00</td>
+      <td class="down">7,245.55</td>
+    </tr><tr>
+      <td><b>SIEMENS</b></td>
+      <td>3,749.50</td>
+      <td class="up">+1.10%</td>
+      <td><span class="tag">20D BREAKOUT</span></td>
+      <td>45</td>
+      <td>61.2</td>
+      <td>1.21x</td>
+      <td>3,752.90</td>
+      <td class="down">3,636.55</td>
+    </tr><tr>
+      <td><b>M&amp;M</b></td>
+      <td>3,428.20</td>
+      <td class="up">+0.18%</td>
+      <td><span class="tag">BULL FLAG</span></td>
+      <td>42</td>
+      <td>60.2</td>
+      <td>0.54x</td>
+      <td>3,570.00</td>
+      <td class="down">3,338.55</td>
+    </tr><tr>
+      <td><b>MARUTI</b></td>
+      <td>13,640.00</td>
+      <td class="up">+0.29%</td>
+      <td><span class="tag">BULL FLAG</span></td>
+      <td>42</td>
+      <td>62.1</td>
+      <td>0.62x</td>
+      <td>14,333.00</td>
+      <td class="down">13,292.30</td>
+    </tr><tr>
+      <td><b>EICHERMOT</b></td>
+      <td>8,100.00</td>
+      <td class="up">+0.37%</td>
+      <td><span class="tag">BULL FLAG</span></td>
+      <td>42</td>
+      <td>62.3</td>
+      <td>1.02x</td>
+      <td>8,360.00</td>
+      <td class="down">7,892.80</td>
+    </tr><tr>
+      <td><b>MAXHEALTH</b></td>
+      <td>1,048.00</td>
+      <td class="up">+1.28%</td>
+      <td><span class="tag">BULL FLAG</span></td>
+      <td>42</td>
+      <td>63.0</td>
+      <td>0.29x</td>
+      <td>1,107.70</td>
+      <td class="down">1,018.35</td>
+    </tr><tr>
+      <td><b>BANKBARODA</b></td>
+      <td>277.95</td>
+      <td class="up">+0.16%</td>
+      <td><span class="tag">BULL FLAG</span></td>
+      <td>42</td>
+      <td>62.3</td>
+      <td>0.71x</td>
+      <td>289.67</td>
+      <td class="down">271.05</td>
+    </tr><tr>
+      <td><b>TORNTPHARM</b></td>
+      <td>5,075.00</td>
+      <td class="up">+0.10%</td>
+      <td><span class="tag">BULL FLAG</span></td>
+      <td>42</td>
+      <td>67.0</td>
+      <td>0.67x</td>
+      <td>5,176.60</td>
+      <td class="down">4,960.40</td>
+    </tr><tr>
+      <td><b>ENRIN</b></td>
+      <td>3,320.00</td>
+      <td class="up">+0.85%</td>
+      <td><span class="tag">BULL FLAG</span></td>
+      <td>37</td>
+      <td>65.1</td>
+      <td>0.66x</td>
+      <td>3,354.80</td>
+      <td class="down">3,192.10</td>
+    </tr><tr>
+      <td><b>ICICIBANK</b></td>
+      <td>1,650.00</td>
+      <td class="up">+0.24%</td>
+      <td><span class="tag">52W HIGH PROX</span></td>
+      <td>30</td>
+      <td>64.0</td>
+      <td>0.69x</td>
+      <td>1,685.10</td>
+      <td class="down">1,611.40</td>
+    </tr><tr>
+      <td><b>KOTAKBANK</b></td>
+      <td>519.35</td>
+      <td class="down">-0.07%</td>
+      <td><span class="tag">52W HIGH PROX</span></td>
+      <td>30</td>
+      <td>70.3</td>
+      <td>0.79x</td>
+      <td>525.20</td>
+      <td class="down">508.05</td>
+    </tr></tbody></table>
+    <div class="tiny" style="margin-top:10px">Yahoo chart data may be delayed; confirm prices in your broker before acting.</div></div>
+  </section>
+
+  <div class="grid g2" style="margin-bottom:16px">
+    <section class="card">
+      <h2>Index options - max pain &amp; OI</h2>
+      <div id="options"><div class="empty">No option data. Run <code>python tools/option_chain.py</code>.</div></div>
+    </section>
+    <section class="card">
+      <h2>FII / DII - cash &amp; F&amp;O</h2>
+      <div id="fiiAll"><div class="tiny" style="margin-bottom:6px">Cash market - session -</div><div class="kv"><span>FII cash net</span><b class="">Rs - Cr</b></div><div class="kv"><span>DII cash net</span><b class="">Rs - Cr</b></div><div class="tiny" style="color:var(--amber);margin-top:8px">open interest file not found for the last few sessions; traded volume file not found for the last few sessions</div><div class="tiny" style="margin-top:8px">Contract counts are NSE participant-wise OI. Rupee values are notional estimates: net contracts x the session’s average contract value for that instrument type. A big short book can be a hedge.</div></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-bottom:16px">
+    <h2>F&amp;O stocks - long and short setups</h2>
+    <div id="fno"><div class="empty">No F&amp;O scan yet. Run <code>python tools/fno_scanner.py</code>.</div></div>
+  </section>
+
+  <section class="card" style="margin-bottom:16px">
+    <h2>Market analysis <span class="tiny" id="noteStamp" style="float:right;text-transform:none;letter-spacing:0">2026-12-02 22:58 IST</span></h2>
+    <ol id="note" style="margin:0;padding-left:22px;font-size:13.5px;line-height:2"><li>NIFTY at 25,670 (-0.86% today), in an uptrend; 5-day range 25,607-26,151.</li><li>BANK NIFTY at 63,786 (-0.60% today), in an uptrend; 5-day range 63,041-64,787.</li><li>India VIX 16.09 (+2.06%), moderate volatility, below its 20-day average.</li><li>24 advancing vs 69 declining in the scanned universe, 50% above their 20-day average - narrow participation.</li></ol>
+    <div class="tiny" id="noteSrc" style="margin-top:10px">Rule-based read of index charts, VIX, breadth and option OI. Not a forecast.</div>
+  </section>
+
+</main>
+
+<footer>
+  Generated locally from the nse-trader skill pack. NSE data may be delayed — confirm prices with your broker.<br>
+  This dashboard is analysis and education only. It does not place orders and is not investment advice.
+</footer>
+
+<script>
+const S = { market:null, scan:null, fii:null, options:null, fno:null };
+
+/* ---------- helpers ---------- */
+const fmt = (n, d=2) => (n===null||n===undefined||isNaN(n)) ? '-' :
+  Number(n).toLocaleString('en-IN',{minimumFractionDigits:d, maximumFractionDigits:d});
+const pct = n => (n===null||n===undefined||isNaN(n)) ? '-' : (n>0?'+':'') + Number(n).toFixed(2) + '%';
+const cls = n => n>0 ? 'up' : n<0 ? 'down' : '';
+const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Indian short form for contract counts: 1,18,07,835 -> 1.18 Cr
+const oiShort = n => {
+  const v = Math.abs(n || 0);
+  const sign = (n || 0) < 0 ? '-' : '';
+  if (v >= 1e7) return sign + (v / 1e7).toFixed(2) + ' Cr';
+  if (v >= 1e5) return sign + (v / 1e5).toFixed(1) + ' L';
+  return sign + Math.round(v).toLocaleString('en-IN');
+};
+
+async function fetchJson(path){
+  const res = await fetch(path + '?t=' + Date.now(), {cache:'no-store'});
+  if(!res.ok) throw new Error(res.status);
+  return res.json();
+}
+
+function banner(msg){
+  const b = document.getElementById('banner');
+  b.style.display = 'block'; b.innerHTML = msg;
+}
+
+/* ---------- load ---------- */
+async function load(){
+  let missing = [];
+  try { S.market = await fetchJson('reports/market/market.json'); }
+  catch(e){ missing.push('market'); }
+  try { S.scan = await fetchJson('reports/scan/watchlist.json'); }
+  catch(e){ missing.push('scan'); }
+  try { S.fii = await fetchJson('reports/fii/fii.json'); } catch(e){}
+  try { S.options = await fetchJson('reports/options/options.json'); } catch(e){}
+  try { S.fno = await fetchJson('reports/fno/watchlist.json'); } catch(e){}
+  try { S.note = await fetchJson('reports/analysis/note.json'); } catch(e){}
+
+  if(missing.length){
+    banner('<b>No report data yet.</b> Run <code>START-NSE-Trader.bat</code> and pick option [1] or [3], then reload this page. ' +
+           'If you opened this file by double-clicking, close it and use <code>OPEN-DASHBOARD.bat</code> instead.');
+  }
+  renderMarket();
+  renderScan();
+  renderOptions();
+  renderFii();
+  renderFno();
+  renderNote();
+}
+
+/* ---------- market analysis ---------- */
+function renderNote(){
+  const n = S.note;
+  const el = document.getElementById('note');
+  if(!n || !n.lines || !n.lines.length){
+    el.innerHTML = '<li style="color:var(--dim)">No analysis yet. Run <code>python tools/market_note.py</code>.</li>';
+    return;
+  }
+  el.innerHTML = n.lines.map(l => `<li>${esc(l)}</li>`).join('');
+  document.getElementById('noteStamp').textContent =
+    (n.generated_ist || '').replace('T',' ').slice(0,16) + ' IST';
+  document.getElementById('noteSrc').textContent = n.source_note || '';
+}
+
+/* ---------- options ---------- */
+function renderOptions(){
+  const o = S.options;
+  const el = document.getElementById('options');
+  if(!o || !o.indices || !o.indices.length){
+    el.innerHTML = '<div class="empty">No option data. Run <code>python tools/option_chain.py</code>.</div>';
+    return;
+  }
+  el.innerHTML = o.indices.map(i => `
+    <div style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <b>${esc(i.symbol)}</b><span class="tiny">expiry ${esc(i.expiry)}</span>
+      </div>
+      <div class="kv"><span>Underlying / ATM</span><b>${fmt(i.underlying)} / ${fmt(i.atm_strike,0)}</b></div>
+      <div class="kv"><span>Max pain</span><b class="amber">${fmt(i.max_pain,0)}</b></div>
+      ${(i.resistance && i.resistance.length) ? `<div style="margin-top:10px">
+        <div class="tiny" style="color:var(--red)">RESISTANCE - nearest strong call OI above spot</div>
+        ${i.resistance.map((r,n) => `<div class="kv">
+          <span>${n===0?'<b>':''}${fmt(r.strike,0)}${n===0?'</b>':''} <span style="color:#5d6b7d">${r.distance!==undefined?('+' + fmt(r.distance,0) + ' pts'):'writer wall'}</span></span>
+          <b class="down">${oiShort(r.oi)} <span style="color:#5d6b7d">(${r.chg_oi>=0?'+':''}${oiShort(r.chg_oi)})</span></b>
+        </div>`).join('')}
+      </div>` : ''}
+      ${(i.support && i.support.length) ? `<div style="margin-top:10px">
+        <div class="tiny" style="color:var(--green)">SUPPORT - nearest strong put OI below spot</div>
+        ${i.support.map((r,n) => `<div class="kv">
+          <span>${n===0?'<b>':''}${fmt(r.strike,0)}${n===0?'</b>':''} <span style="color:#5d6b7d">${r.distance!==undefined?('-' + fmt(r.distance,0) + ' pts'):'writer wall'}</span></span>
+          <b class="up">${oiShort(r.oi)} <span style="color:#5d6b7d">(${r.chg_oi>=0?'+':''}${oiShort(r.chg_oi)})</span></b>
+        </div>`).join('')}
+      </div>` : ''}
+      <div class="kv"><span>PCR (put OI / call OI)</span><b>${i.pcr_oi ?? '-'}</b></div>
+      <div class="tiny" style="margin-top:6px">Top call OI:
+        ${(i.top_call_oi||[]).slice(0,4).map(c=>`${fmt(c.strike,0)}`).join(' · ')}<br>
+        Top put OI: ${(i.top_put_oi||[]).slice(0,4).map(c=>`${fmt(c.strike,0)}`).join(' · ')}</div>
+    </div>`).join('') +
+    `<div class="tiny">Open interest is positions, not direction. Max pain is mechanical, not a forecast.</div>`;
+}
+
+/* ---------- fii cash + fno ---------- */
+function renderFii(){
+  const f = S.fii;
+  const el = document.getElementById('fiiAll');
+  if(!f){ el.innerHTML = '<div class="empty">No FII/DII data. Run <code>python tools/fii_all.py</code>.</div>'; return; }
+
+  const cash = (f.cash||[]).filter(r => r && r.category);
+  const fiiRow = cash.find(r => (r.category||'').toUpperCase().startsWith('FII')) || {};
+  const diiRow = cash.find(r => (r.category||'').toUpperCase().startsWith('DII')) || {};
+  const d = (f.fno && f.fno.derived) || {};
+  const fiiD = d.FII || {};
+  const diiD = d.DII || {};
+
+  const parts = [];
+  parts.push(`<div class="tiny" style="margin-bottom:6px">Cash market - session ${esc(fiiRow.data_date || '-')}</div>`);
+  parts.push(`<div class="kv"><span>FII cash net</span><b class="${cls(fiiRow.net_cr)}">Rs ${fmt(fiiRow.net_cr,0)} Cr</b></div>`);
+  parts.push(`<div class="kv"><span>DII cash net</span><b class="${cls(diiRow.net_cr)}">Rs ${fmt(diiRow.net_cr,0)} Cr</b></div>`);
+
+  if(f.fno && f.fno.oi_date){
+    const vals = f.fno.values_cr || {};
+    const fv = vals.FII || {}, dv = vals.DII || {};
+    const money = (v) => (v === null || v === undefined) ? '' :
+      ` <span style="color:#5d6b7d">(Rs ${fmt(v,0)} Cr)</span>`;
+    parts.push(`<div class="tiny" style="margin:12px 0 6px">Equity derivatives - open interest, session ${esc(f.fno.oi_date)}</div>`);
+    parts.push(`<div class="kv"><span>FII index futures net</span><b class="${cls(fiiD.index_fut_net)}">${fmt(fiiD.index_fut_net,0)} contracts${money(fv.index_fut_cr)}</b></div>`);
+    parts.push(`<div class="kv"><span>FII index futures long %</span><b>${fiiD.index_fut_long_pct ?? '-' }%</b></div>`);
+    parts.push(`<div class="kv"><span>FII index options net</span><b class="${cls(fiiD.index_opt_net)}">${fmt(fiiD.index_opt_net,0)} contracts${money(fv.index_opt_cr)}</b></div>`);
+    parts.push(`<div class="kv"><span>FII stock futures net</span><b class="${cls(fiiD.stock_fut_net)}">${fmt(fiiD.stock_fut_net,0)} contracts${money(fv.stock_fut_cr)}</b></div>`);
+    parts.push(`<div class="kv"><span>DII index futures net</span><b class="${cls(diiD.index_fut_net)}">${fmt(diiD.index_fut_net,0)} contracts${money(dv.index_fut_cr)}</b></div>`);
+    parts.push(`<div class="kv"><span>DII stock futures net</span><b class="${cls(diiD.stock_fut_net)}">${fmt(diiD.stock_fut_net,0)} contracts${money(dv.stock_fut_cr)}</b></div>`);
+    if(!Object.keys(vals).length)
+      parts.push(`<div class="tiny" style="color:var(--amber)">Rupee values unavailable for this run.</div>`);
+  }
+  if(f.errors && f.errors.length)
+    parts.push(`<div class="tiny" style="color:var(--amber);margin-top:8px">${esc(f.errors.join('; '))}</div>`);
+  parts.push('<div class="tiny" style="margin-top:8px">Contract counts are NSE participant-wise OI. Rupee values are notional estimates: net contracts x the session\u2019s average contract value for that instrument type. A big short book can be a hedge.</div>');
+  el.innerHTML = parts.join('');
+}
+
+/* ---------- fno long/short ---------- */
+function renderFno(){
+  const w = S.fno;
+  const el = document.getElementById('fno');
+  if(!w){ el.innerHTML = '<div class="empty">No F&amp;O scan yet. Run <code>python tools/fno_scanner.py</code>.</div>'; return; }
+
+  const tbl = (items, label, color) => {
+    if(!items || !items.length) return `<div class="tiny" style="margin-bottom:14px"><b>${label}</b>: no setups matched.</div>`;
+    return `<div class="tiny" style="margin:0 0 6px;color:${color}"><b>${label}</b> (${items.length})</div>
+      <table style="margin-bottom:16px"><thead><tr>
+        <th>Symbol</th><th>LTP</th><th>Chg</th><th>Score</th><th>Setup</th><th>Stop hint</th>
+      </tr></thead><tbody>${items.map(i=>`<tr>
+        <td><b>${esc(i.symbol)}</b></td><td>${fmt(i.ltp)}</td>
+        <td class="${cls(i.chg_pct)}">${pct(i.chg_pct)}</td>
+        <td>${i.score}</td>
+        <td>${(i.setup||'').split(',').filter(Boolean).map(t=>`<span class="tag">${esc(t.replace(/_/g,' '))}</span>`).join('')}</td>
+        <td>${fmt(i.levels && i.levels.stop_hint)}</td>
+      </tr>`).join('')}</tbody></table>`;
+  };
+
+  el.innerHTML = `<div class="tiny" style="margin-bottom:10px">${esc(w.scanned||0)} F&amp;O stocks scanned · bhavcopy session ${esc(w.session||'-')}</div>` +
+    tbl(w.long, 'LONG / bullish', 'var(--green)') +
+    tbl(w.short, 'SHORT / bearish', 'var(--red)') +
+    `<div class="tiny">Same indicator logic as the Nifty 100 scanner, mirrored for shorts. A stock is never listed on both sides.</div>`;
+}
+
+/* ---------- market ---------- */
+function renderMarket(){
+  const m = S.market;
+  if(!m){ return; }
+  const score = m.score?.score ?? m.score?.total ?? m.score?.value ?? null;
+  const label = m.score?.zone ?? m.score?.label ?? m.score?.band ?? '-';
+
+  document.getElementById('sessionPill').textContent = m.snapshot_type || 'UNKNOWN';
+  document.getElementById('asOfPill').textContent = 'as of ' + (m.as_of_date || '-');
+  document.getElementById('stamp').textContent = 'generated ' + (m.generated_ist || '').replace('T',' ').slice(0,16) + ' IST';
+
+  if(score !== null){
+    document.getElementById('scoreVal').textContent = Number(score).toFixed(0);
+    const arc = document.getElementById('arc');
+    arc.style.strokeDashoffset = String(358 - (358 * Math.min(100, Math.max(0, score)) / 100));
+    arc.style.stroke = score >= 60 ? 'var(--green)' : score >= 40 ? 'var(--amber)' : 'var(--red)';
+  }
+  document.getElementById('scoreLabel').textContent = label;
+  document.getElementById('confidence').textContent =
+    (typeof m.confidence === 'string' ? m.confidence : m.confidence?.level) ||
+    m.data_confidence || '-';
+
+  const parts = m.score?.components || [];
+  document.getElementById('scoreParts').innerHTML = parts.length ?
+    '<div class="tiny" style="margin-bottom:6px">Score components</div>' +
+    parts.map(c => {
+      const pctW = c.max_points ? Math.round(c.points / c.max_points * 100) : 0;
+      return `<div style="margin-bottom:7px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>${esc(c.name)}</span><span>${fmt(c.points,1)} / ${c.max_points}</span></div>
+        <div class="bar"><i style="width:${Math.max(0,Math.min(100,pctW))}%;background:${c.available?'var(--green)':'#39485a'}"></i></div>
+      </div>`;
+    }).join('') : '';
+  document.getElementById('universe').textContent = (m.universe_scanned ?? '-') + ' / ' + (m.universe_total ?? '-');
+  document.getElementById('snapshot').textContent = (m.snapshot_type || '-').replace(/_/g,' ');
+  document.getElementById('interpretation').textContent = m.interpretation || '';
+
+  const b = m.breadth;
+  if(b){
+    const ap = b.advancers_pct ?? 0;
+    document.getElementById('breadth').innerHTML = `
+      <div class="kv"><span>Advancers</span><b class="up">${b.advancers ?? '-'}</b></div>
+      <div class="kv"><span>Decliners</span><b class="down">${b.decliners ?? '-'}</b></div>
+      <div class="kv"><span>Unchanged</span><b>${b.unchanged ?? '-'}</b></div>
+      <div style="margin-top:10px">
+        <div class="tiny">Advance / decline: ${ap.toFixed(1)}% advancing</div>
+        <div class="bar"><i style="width:${Math.min(100,ap)}%"></i></div>
+      </div>
+      <div class="kv"><span>Above 20 DMA</span><b>${fmt(b.above_sma20_pct,1)}%</b></div>
+      <div class="kv"><span>Above 50 DMA</span><b>${fmt(b.above_sma50_pct,1)}%</b></div>
+      <div class="kv"><span>Coverage</span><b>${fmt(b.coverage_pct,1)}%</b></div>`;
+  }
+
+  const f = m.flows;
+  if(f && (f.fii_net_cr ?? f.fii_net) !== undefined && (f.fii_net_cr ?? f.fii_net) !== null){
+    document.getElementById('breadth').innerHTML += `
+      <div class="tiny" style="margin-top:14px">FII / DII cash flow - session ${esc(f.data_date || f.market_session_date || '-')}
+        <span class="pill" style="font-size:10px;padding:1px 6px">${esc(f.freshness_status || f.data_status || '')}</span></div>
+      <div class="kv"><span>FII net</span><b class="${cls(f.fii_net_cr ?? f.fii_net)}">Rs ${fmt(f.fii_net_cr ?? f.fii_net,0)} Cr</b></div>
+      <div class="kv"><span>DII net</span><b class="${cls(f.dii_net_cr ?? f.dii_net)}">Rs ${fmt(f.dii_net_cr ?? f.dii_net,0)} Cr</b></div>`;
+  }
+
+  const s = m.sectors;
+  if(s){
+    const list = [...(s.all || s.leaders || [])].sort((a,b) => (b.change_1d_pct||0) - (a.change_1d_pct||0));
+    const widest = Math.max(1, ...list.map(x => Math.abs(x.change_1d_pct||0)));
+    const rows = list.map(x => {
+      const v = x.change_1d_pct || 0;
+      const w = Math.max(3, Math.round(Math.abs(v) / widest * 100));
+      return `<div style="margin-bottom:8px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>${esc(x.label)} <span style="color:#5d6b7d">${fmt(x.change_20d_pct,1)}% 20D</span></span>
+          <b class="${cls(v)}">${pct(v)}</b></div>
+        <div class="bar"><i style="width:${w}%;background:${v>=0?'var(--green)':'var(--red)'}"></i></div>
+      </div>`;
+    }).join('');
+    document.getElementById('sectors').innerHTML =
+      `<div class="tiny" style="margin-bottom:10px">${s.positive ?? 0} up / ${s.negative ?? 0} down · avg ${pct(s.average_change_pct)} · ${list.length} sectors</div>` +
+      (rows || '<div class="empty">No sector data.</div>');
+  } else {
+    document.getElementById('sectors').innerHTML = '<div class="empty">Sectors skipped in this run.</div>';
+  }
+}
+
+/* ---------- scan ---------- */
+function renderScan(){
+  const w = S.scan;
+  const el = document.getElementById('watchlist');
+  if(!w){ return; }
+  if(!w.items || !w.items.length){
+    el.innerHTML = `<div class="empty">No setups matched in the last scan
+      (${w.scanned ?? 0} symbols, ${esc(w.mode||'daily')}). This is normal on a quiet day -
+      a short watchlist is information, not a failure.</div>`;
+    return;
+  }
+  const rows = w.items.map(i => `<tr>
+      <td><b>${esc(i.symbol)}</b></td>
+      <td>${fmt(i.ltp)}</td>
+      <td class="${cls(i.chg_pct)}">${pct(i.chg_pct)}</td>
+      <td>${(i.setup||'').split(',').filter(Boolean).map(t=>`<span class="tag">${esc(t.replace(/_/g,' '))}</span>`).join('')}</td>
+      <td>${i.score ?? '-'}</td>
+      <td>${fmt(i.rsi14,1)}</td>
+      <td>${fmt(i.volume_ratio,2)}x</td>
+      <td>${fmt(i.levels?.pivot)}</td>
+      <td class="down">${fmt(i.levels?.stop_hint)}</td>
+    </tr>`).join('');
+  el.innerHTML = `<table><thead><tr>
+      <th>Symbol</th><th>LTP</th><th>Chg</th><th>Setup</th><th>Score</th>
+      <th>RSI14</th><th>Vol</th><th>Pivot</th><th>Stop hint</th>
+    </tr></thead><tbody>${rows}</tbody></table>
+    <div class="tiny" style="margin-top:10px">${esc(w.data_note||'')}</div>`;
+}
+
+/* ---------- live feed ---------- */
+const LIVE_LOCAL = 'reports/live/live.json';
+const LIVE_REMOTE = 'https://raw.githubusercontent.com/mitrasumanta1986/nse-day-trader-skill/live-data/reports/live/live.json';
+
+async function loadLive(){
+  let d = null;
+  try { d = await fetchJson(LIVE_LOCAL); }
+  catch(e){ try { d = await fetchJson(LIVE_REMOTE); } catch(_){ } }
+  if(!d){ if(S.market) renderIndexFallback(S.market); return false; }
+  renderLive(d);
+  return true;
+}
+
+function renderLive(d){
+  const q = d.quotes || [];
+  document.getElementById('liveStamp').textContent =
+    (d.session || '').replace('_',' ') + ' · ' +
+    (d.generated_ist || '').replace('T',' ').slice(0,16) + ' IST';
+  // Index levels and MCX metals read cleaner as whole numbers; FX and crude
+  // need their decimals to be meaningful.
+  const WHOLE = ['NIFTY 50', 'BANK NIFTY', 'SENSEX', 'NIFTY MIDCAP 50',
+                 'SMALLCAP 50', 'GOLD (MCX)', 'SILVER (MCX)'];
+  document.getElementById('indexCards').innerHTML = q.length ? q.map(x => `
+    <div>
+      <div class="tiny">${esc(x.label)}</div>
+      <div class="big ${cls(x.change_pct)}">${x.unit||''}${fmt(x.close, WHOLE.includes(x.label) ? 0 : 2)}</div>
+      <div class="tiny ${cls(x.change_pct)}">${pct(x.change_pct)}</div>
+      ${x.note ? `<div class="tiny" style="color:#5d6b7d">${esc(x.note)}</div>` : ''}
+    </div>`).join('')
+    : '<div class="empty">Live feed unavailable.</div>';
+}
+
+function renderIndexFallback(m){
+  const cards = [];
+  for(const k of ['nifty','bank','vix']){
+    const x = m[k]; if(!x) continue;
+    cards.push(`<div>
+      <div class="tiny">${esc(x.label)}</div>
+      <div class="big ${cls(x.change_1d_pct)}">${fmt(x.close)}</div>
+      <div class="tiny ${cls(x.change_1d_pct)}">${pct(x.change_1d_pct)} today</div>
+    </div>`);
+  }
+  document.getElementById('indexCards').innerHTML = cards.join('');
+}
+
+/* ---------- init ---------- */
+const every = (fn, ms) => setInterval(() => { if(!document.hidden) fn(); }, ms);
+
+load();
+loadLive();
+every(loadLive, 60 * 1000);          // quotes: every minute
+every(load, 5 * 60 * 1000);          // full reports: every 5 minutes
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ loadLive(); } });
+</script>
+
+
+</body></html>

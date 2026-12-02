@@ -1,5 +1,6 @@
-# generated output
-reports/
+# generated output - reports are committed on purpose: NSE blocks GitHub's
+# runners, so the last good data has to travel with the repo
+reports/live/
 *.log
 
 # python

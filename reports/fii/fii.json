@@ -1,0 +1,350 @@
+{
+ "schema_version": "1.0",
+ "generated_ist": "2026-12-02T23:06:17+05:30",
+ "cash": [
+  {
+   "category": "DII",
+   "date": "02-Dec-2026",
+   "data_date": "2026-12-02",
+   "buy_cr": 17077.29,
+   "sell_cr": 14809.26,
+   "net_cr": 2268.03
+  },
+  {
+   "category": "FII/FPI",
+   "date": "02-Dec-2026",
+   "data_date": "2026-12-02",
+   "buy_cr": 18495.01,
+   "sell_cr": 17206.61,
+   "net_cr": 1288.4
+  }
+ ],
+ "fno": {
+  "oi_date": "2026-12-02",
+  "volume_date": "2026-12-02",
+  "sources": [
+   "https://nsearchives.nseindia.com/content/nsccl/fao_participant_oi_02122026.csv",
+   "https://nsearchives.nseindia.com/content/nsccl/fao_participant_vol_02122026.csv"
+  ],
+  "open_interest": {
+   "CLIENT": {
+    "idx_fut_long": 164262,
+    "idx_fut_short": 75469,
+    "stk_fut_long": 3119433,
+    "stk_fut_short": 238842,
+    "idx_call_long": 3073243,
+    "idx_put_long": 2322991,
+    "idx_call_short": 2926506,
+    "idx_put_short": 2727466,
+    "stk_call_long": 1811304,
+    "stk_put_long": 671145,
+    "stk_call_short": 961431,
+    "stk_put_short": 837102,
+    "total_long": 11162378,
+    "total_short": 7766816
+   },
+   "DII": {
+    "idx_fut_long": 51514,
+    "idx_fut_short": 35154,
+    "stk_fut_long": 313393,
+    "stk_fut_short": 4366286,
+    "idx_call_long": 5675,
+    "idx_put_long": 48240,
+    "idx_call_short": 1726,
+    "idx_put_short": 1864,
+    "stk_call_long": 2884,
+    "stk_put_long": 42516,
+    "stk_call_short": 340178,
+    "stk_put_short": 15495,
+    "total_long": 464222,
+    "total_short": 4760703
+   },
+   "FII": {
+    "idx_fut_long": 37946,
+    "idx_fut_short": 128150,
+    "stk_fut_long": 3441672,
+    "stk_fut_short": 2554277,
+    "idx_call_long": 517967,
+    "idx_put_long": 724529,
+    "idx_call_short": 669917,
+    "idx_put_short": 439268,
+    "stk_call_long": 188571,
+    "stk_put_long": 232945,
+    "stk_call_short": 261376,
+    "stk_put_short": 187016,
+    "total_long": 5143631,
+    "total_short": 4240005
+   },
+   "PRO": {
+    "idx_fut_long": 22987,
+    "idx_fut_short": 37936,
+    "stk_fut_long": 678979,
+    "stk_fut_short": 394072,
+    "idx_call_long": 945942,
+    "idx_put_long": 791290,
+    "idx_call_short": 944677,
+    "idx_put_short": 718452,
+    "stk_call_long": 809624,
+    "stk_put_long": 823114,
+    "stk_call_short": 1249398,
+    "stk_put_short": 730107,
+    "total_long": 4071936,
+    "total_short": 4074643
+   },
+   "TOTAL": {
+    "idx_fut_long": 276709,
+    "idx_fut_short": 276709,
+    "stk_fut_long": 7553477,
+    "stk_fut_short": 7553477,
+    "idx_call_long": 4542827,
+    "idx_put_long": 3887051,
+    "idx_call_short": 4542827,
+    "idx_put_short": 3887051,
+    "stk_call_long": 2812383,
+    "stk_put_long": 1769720,
+    "stk_call_short": 2812383,
+    "stk_put_short": 1769720,
+    "total_long": 20842167,
+    "total_short": 20842167
+   }
+  },
+  "traded_volume": {
+   "CLIENT": {
+    "idx_fut_long": 57229,
+    "idx_fut_short": 40481,
+    "stk_fut_long": 227852,
+    "stk_fut_short": 191320,
+    "idx_call_long": 12230019,
+    "idx_put_long": 14064835,
+    "idx_call_short": 12113169,
+    "idx_put_short": 14068499,
+    "stk_call_long": 1018301,
+    "stk_put_long": 410740,
+    "stk_call_short": 884083,
+    "stk_put_short": 445637,
+    "total_long": 28008976,
+    "total_short": 27743189
+   },
+   "DII": {
+    "idx_fut_long": 4191,
+    "idx_fut_short": 2234,
+    "stk_fut_long": 54909,
+    "stk_fut_short": 78370,
+    "idx_call_long": 1200,
+    "idx_put_long": 1998,
+    "idx_call_short": 880,
+    "idx_put_short": 400,
+    "stk_call_long": 2160,
+    "stk_put_long": 544,
+    "stk_call_short": 19042,
+    "stk_put_short": 819,
+    "total_long": 65002,
+    "total_short": 101745
+   },
+   "FII": {
+    "idx_fut_long": 5700,
+    "idx_fut_short": 10787,
+    "stk_fut_long": 218096,
+    "stk_fut_short": 223170,
+    "idx_call_long": 2120612,
+    "idx_put_long": 2379981,
+    "idx_call_short": 2208419,
+    "idx_put_short": 2362060,
+    "stk_call_long": 111672,
+    "stk_put_long": 89439,
+    "stk_call_short": 135777,
+    "stk_put_short": 79379,
+    "total_long": 4925500,
+    "total_short": 5019592
+   },
+   "PRO": {
+    "idx_fut_long": 16576,
+    "idx_fut_short": 30194,
+    "stk_fut_long": 259258,
+    "stk_fut_short": 267255,
+    "idx_call_long": 12662846,
+    "idx_put_long": 12099561,
+    "idx_call_short": 12692209,
+    "idx_put_short": 12115416,
+    "stk_call_long": 1651120,
+    "stk_put_long": 1052811,
+    "stk_call_short": 1744351,
+    "stk_put_short": 1027699,
+    "total_long": 27742172,
+    "total_short": 27877124
+   },
+   "TOTAL": {
+    "idx_fut_long": 83696,
+    "idx_fut_short": 83696,
+    "stk_fut_long": 760115,
+    "stk_fut_short": 760115,
+    "idx_call_long": 27014677,
+    "idx_put_long": 28546375,
+    "idx_call_short": 27014677,
+    "idx_put_short": 28546375,
+    "stk_call_long": 2783253,
+    "stk_put_long": 1553534,
+    "stk_call_short": 2783253,
+    "stk_put_short": 1553534,
+    "total_long": 60741650,
+    "total_short": 60741650
+   }
+  },
+  "derived": {
+   "CLIENT": {
+    "raw": {
+     "idx_fut_long": 164262,
+     "idx_fut_short": 75469,
+     "stk_fut_long": 3119433,
+     "stk_fut_short": 238842,
+     "idx_call_long": 3073243,
+     "idx_put_long": 2322991,
+     "idx_call_short": 2926506,
+     "idx_put_short": 2727466,
+     "stk_call_long": 1811304,
+     "stk_put_long": 671145,
+     "stk_call_short": 961431,
+     "stk_put_short": 837102,
+     "total_long": 11162378,
+     "total_short": 7766816
+    },
+    "index_fut_net": 88793,
+    "index_fut_long_pct": 68.5,
+    "index_opt_net": -257738,
+    "stock_fut_net": 2880591,
+    "stock_opt_net": 683916,
+    "total_net": 3395562
+   },
+   "DII": {
+    "raw": {
+     "idx_fut_long": 51514,
+     "idx_fut_short": 35154,
+     "stk_fut_long": 313393,
+     "stk_fut_short": 4366286,
+     "idx_call_long": 5675,
+     "idx_put_long": 48240,
+     "idx_call_short": 1726,
+     "idx_put_short": 1864,
+     "stk_call_long": 2884,
+     "stk_put_long": 42516,
+     "stk_call_short": 340178,
+     "stk_put_short": 15495,
+     "total_long": 464222,
+     "total_short": 4760703
+    },
+    "index_fut_net": 16360,
+    "index_fut_long_pct": 59.4,
+    "index_opt_net": 50325,
+    "stock_fut_net": -4052893,
+    "stock_opt_net": -310273,
+    "total_net": -4296481
+   },
+   "FII": {
+    "raw": {
+     "idx_fut_long": 37946,
+     "idx_fut_short": 128150,
+     "stk_fut_long": 3441672,
+     "stk_fut_short": 2554277,
+     "idx_call_long": 517967,
+     "idx_put_long": 724529,
+     "idx_call_short": 669917,
+     "idx_put_short": 439268,
+     "stk_call_long": 188571,
+     "stk_put_long": 232945,
+     "stk_call_short": 261376,
+     "stk_put_short": 187016,
+     "total_long": 5143631,
+     "total_short": 4240005
+    },
+    "index_fut_net": -90204,
+    "index_fut_long_pct": 22.8,
+    "index_opt_net": 133311,
+    "stock_fut_net": 887395,
+    "stock_opt_net": -26876,
+    "total_net": 903626
+   },
+   "PRO": {
+    "raw": {
+     "idx_fut_long": 22987,
+     "idx_fut_short": 37936,
+     "stk_fut_long": 678979,
+     "stk_fut_short": 394072,
+     "idx_call_long": 945942,
+     "idx_put_long": 791290,
+     "idx_call_short": 944677,
+     "idx_put_short": 718452,
+     "stk_call_long": 809624,
+     "stk_put_long": 823114,
+     "stk_call_short": 1249398,
+     "stk_put_short": 730107,
+     "total_long": 4071936,
+     "total_short": 4074643
+    },
+    "index_fut_net": -14949,
+    "index_fut_long_pct": 37.7,
+    "index_opt_net": 74103,
+    "stock_fut_net": 284907,
+    "stock_opt_net": -346767,
+    "total_net": -2707
+   },
+   "TOTAL": {
+    "raw": {
+     "idx_fut_long": 276709,
+     "idx_fut_short": 276709,
+     "stk_fut_long": 7553477,
+     "stk_fut_short": 7553477,
+     "idx_call_long": 4542827,
+     "idx_put_long": 3887051,
+     "idx_call_short": 4542827,
+     "idx_put_short": 3887051,
+     "stk_call_long": 2812383,
+     "stk_put_long": 1769720,
+     "stk_call_short": 2812383,
+     "stk_put_short": 1769720,
+     "total_long": 20842167,
+     "total_short": 20842167
+    },
+    "index_fut_net": 0,
+    "index_fut_long_pct": 50.0,
+    "index_opt_net": 0,
+    "stock_fut_net": 0,
+    "stock_opt_net": 0,
+    "total_net": 0
+   }
+  },
+  "notional_session": "2026-12-02",
+  "avg_contract_value": {
+   "STF": 680079.43,
+   "IDO": 87910.22,
+   "IDF": 1788396.81
+  },
+  "values_cr": {
+   "CLIENT": {
+    "index_fut_cr": 15879.7,
+    "index_opt_cr": -2265.8,
+    "stock_fut_cr": 195903.1
+   },
+   "DII": {
+    "index_fut_cr": 2925.8,
+    "index_opt_cr": 442.4,
+    "stock_fut_cr": -275628.9
+   },
+   "FII": {
+    "index_fut_cr": -16132.1,
+    "index_opt_cr": 1171.9,
+    "stock_fut_cr": 60349.9
+   },
+   "PRO": {
+    "index_fut_cr": -2673.5,
+    "index_opt_cr": 651.4,
+    "stock_fut_cr": 19375.9
+   },
+   "TOTAL": {
+    "index_fut_cr": 0.0,
+    "index_opt_cr": 0.0,
+    "stock_fut_cr": 0.0
+   }
+  }
+ },
+ "errors": []
+}

@@ -1,0 +1,266 @@
+{
+  "generated_ist": "2026-12-02T21:02:35+05:30",
+  "mode": "daily",
+  "universe": "nifty100",
+  "scanned": 100,
+  "matched": 15,
+  "items": [
+    {
+      "symbol": "TRENT",
+      "ltp": 3450.0,
+      "chg_pct": 3.76,
+      "setup": "20D_BREAKOUT,BULL_FLAG",
+      "score": 94,
+      "note": "close above prior 20-day pivot 3358.00; 7.6% impulse, 0.9% pullback",
+      "turnover_cr": 306.28,
+      "rsi14": 73.7,
+      "volume_ratio": 2.77,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 3358.0,
+        "stop_hint": 3362.85
+      }
+    },
+    {
+      "symbol": "HAL",
+      "ltp": 5460.0,
+      "chg_pct": 0.92,
+      "setup": "20D_BREAKOUT,52W_HIGH_PROX",
+      "score": 68,
+      "note": "close above prior 20-day pivot 5430.50; 0.5% below 52-week high",
+      "turnover_cr": 609.97,
+      "rsi14": 73.9,
+      "volume_ratio": 1.48,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 5430.5,
+        "stop_hint": 5323.5
+      }
+    },
+    {
+      "symbol": "BOSCHLTD",
+      "ltp": 53810.0,
+      "chg_pct": 0.02,
+      "setup": "20D_BREAKOUT,52W_HIGH_PROX",
+      "score": 67,
+      "note": "close above prior 20-day pivot 53985.00; 1.1% below 52-week high",
+      "turnover_cr": 242.88,
+      "rsi14": 71.7,
+      "volume_ratio": 1.31,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 53985.0,
+        "stop_hint": 52486.0
+      }
+    },
+    {
+      "symbol": "DIVISLAB",
+      "ltp": 12450.0,
+      "chg_pct": 2.6,
+      "setup": "20D_BREAKOUT,52W_HIGH_PROX",
+      "score": 64,
+      "note": "close above prior 20-day pivot 12162.00; 0.0% below 52-week high",
+      "turnover_cr": 1048.22,
+      "rsi14": 78.7,
+      "volume_ratio": 0.81,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 12162.0,
+        "stop_hint": 12118.9
+      }
+    },
+    {
+      "symbol": "ABB",
+      "ltp": 7450.0,
+      "chg_pct": 1.5,
+      "setup": "20D_BREAKOUT",
+      "score": 51,
+      "note": "close above prior 20-day pivot 7388.00",
+      "turnover_cr": 258.63,
+      "rsi14": 67.2,
+      "volume_ratio": 1.38,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 7388.0,
+        "stop_hint": 7245.55
+      }
+    },
+    {
+      "symbol": "SIEMENS",
+      "ltp": 3749.5,
+      "chg_pct": 1.1,
+      "setup": "20D_BREAKOUT",
+      "score": 45,
+      "note": "close above prior 20-day pivot 3752.90",
+      "turnover_cr": 102.79,
+      "rsi14": 61.2,
+      "volume_ratio": 1.21,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 3752.9,
+        "stop_hint": 3636.55
+      }
+    },
+    {
+      "symbol": "M&M",
+      "ltp": 3428.2,
+      "chg_pct": 0.18,
+      "setup": "BULL_FLAG",
+      "score": 42,
+      "note": "8.5% impulse, 4.1% pullback",
+      "turnover_cr": 1170.73,
+      "rsi14": 60.2,
+      "volume_ratio": 0.54,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 3570.0,
+        "stop_hint": 3338.55
+      }
+    },
+    {
+      "symbol": "MARUTI",
+      "ltp": 13640.0,
+      "chg_pct": 0.29,
+      "setup": "BULL_FLAG",
+      "score": 42,
+      "note": "10.9% impulse, 5.1% pullback",
+      "turnover_cr": 1019.0,
+      "rsi14": 62.1,
+      "volume_ratio": 0.62,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 14333.0,
+        "stop_hint": 13292.3
+      }
+    },
+    {
+      "symbol": "EICHERMOT",
+      "ltp": 8100.0,
+      "chg_pct": 0.37,
+      "setup": "BULL_FLAG",
+      "score": 42,
+      "note": "9.6% impulse, 3.5% pullback",
+      "turnover_cr": 575.3,
+      "rsi14": 62.3,
+      "volume_ratio": 1.02,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 8360.0,
+        "stop_hint": 7892.8
+      }
+    },
+    {
+      "symbol": "MAXHEALTH",
+      "ltp": 1048.0,
+      "chg_pct": 1.28,
+      "setup": "BULL_FLAG",
+      "score": 42,
+      "note": "21.1% impulse, 6.6% pullback",
+      "turnover_cr": 420.76,
+      "rsi14": 63.0,
+      "volume_ratio": 0.29,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 1107.7,
+        "stop_hint": 1018.35
+      }
+    },
+    {
+      "symbol": "BANKBARODA",
+      "ltp": 277.95,
+      "chg_pct": 0.16,
+      "setup": "BULL_FLAG",
+      "score": 42,
+      "note": "11.4% impulse, 4.2% pullback",
+      "turnover_cr": 420.44,
+      "rsi14": 62.3,
+      "volume_ratio": 0.71,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 289.67,
+        "stop_hint": 271.05
+      }
+    },
+    {
+      "symbol": "TORNTPHARM",
+      "ltp": 5075.0,
+      "chg_pct": 0.1,
+      "setup": "BULL_FLAG",
+      "score": 42,
+      "note": "8.3% impulse, 2.1% pullback",
+      "turnover_cr": 233.58,
+      "rsi14": 67.0,
+      "volume_ratio": 0.67,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 5176.6,
+        "stop_hint": 4960.4
+      }
+    },
+    {
+      "symbol": "ENRIN",
+      "ltp": 3320.0,
+      "chg_pct": 0.85,
+      "setup": "BULL_FLAG",
+      "score": 37,
+      "note": "18.2% impulse, 1.9% pullback",
+      "turnover_cr": 288.89,
+      "rsi14": 65.1,
+      "volume_ratio": 0.66,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 3354.8,
+        "stop_hint": 3192.1
+      }
+    },
+    {
+      "symbol": "ICICIBANK",
+      "ltp": 1650.0,
+      "chg_pct": 0.24,
+      "setup": "52W_HIGH_PROX",
+      "score": 30,
+      "note": "2.1% below 52-week high",
+      "turnover_cr": 3076.42,
+      "rsi14": 64.0,
+      "volume_ratio": 0.69,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 1685.1,
+        "stop_hint": 1611.4
+      }
+    },
+    {
+      "symbol": "KOTAKBANK",
+      "ltp": 519.35,
+      "chg_pct": -0.07,
+      "setup": "52W_HIGH_PROX",
+      "score": 30,
+      "note": "1.1% below 52-week high",
+      "turnover_cr": 1002.69,
+      "rsi14": 70.3,
+      "volume_ratio": 0.79,
+      "levels": {
+        "or_high": null,
+        "or_low": null,
+        "pivot": 525.2,
+        "stop_hint": 508.05
+      }
+    }
+  ],
+  "errors": [],
+  "data_note": "Yahoo chart data may be delayed; confirm prices in your broker before acting."
+}

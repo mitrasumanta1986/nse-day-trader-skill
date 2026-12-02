@@ -34,21 +34,31 @@ jobs:
         continue-on-error: true
         run: python .agents/skills/nse-trader-scanner/scripts/scan.py --mode daily --universe nifty100 --top 15 --out reports/scan
 
+      # NSE blocks GitHub's runners, so these write to ci/ and only replace the
+      # committed report when they actually returned data.
       - name: FII / DII cash and F&O
         continue-on-error: true
-        run: python tools/fii_all.py --out reports/fii
+        run: |
+          python tools/fii_all.py --out ci/fii || true
+          python tools/merge_report.py ci/fii/fii.json reports/fii/fii.json fno.derived,cash.net_cr
 
       - name: Index options (max pain, OI)
         continue-on-error: true
-        run: python tools/option_chain.py --out reports/options
+        run: |
+          python tools/option_chain.py --out ci/options || true
+          python tools/merge_report.py ci/options/options.json reports/options/options.json indices
 
       - name: Market analysis note
         continue-on-error: true
-        run: python tools/market_note.py
+        run: |
+          python tools/market_note.py || true
+          python tools/merge_report.py reports/analysis/note.json reports/analysis/note.json lines
 
       - name: F&O long and short scan
         continue-on-error: true
-        run: python tools/fno_scanner.py --top 10 --out reports/fno
+        run: |
+          python tools/fno_scanner.py --top 10 --out ci/fno || true
+          python tools/merge_report.py ci/fno/watchlist.json reports/fno/watchlist.json long,short
 
       - name: Watchlist news
         continue-on-error: true

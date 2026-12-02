@@ -1,0 +1,11 @@
+{
+ "generated_ist": "2026-12-02T23:06:20+05:30",
+ "lines": [
+  "NIFTY at 25,670 (-0.86% today), in an uptrend; 5-day range 25,607-26,151.",
+  "BANK NIFTY at 63,786 (-0.60% today), in an uptrend; 5-day range 63,041-64,787.",
+  "India VIX 16.09 (+2.06%), moderate volatility, below its 20-day average.",
+  "24 advancing vs 69 declining in the scanned universe, 50% above their 20-day average - narrow participation.",
+  "Nearest option support / resistance: NIFTY 25,600 / 26,000; BANKNIFTY 63,000 / 65,000."
+ ],
+ "source_note": "Rule-based read of index charts, VIX, breadth and option OI. Not a forecast."
+}

@@ -260,7 +260,7 @@ function renderOptions(){
   const o = S.options;
   const el = document.getElementById('options');
   if(!o || !o.indices || !o.indices.length){
-    el.innerHTML = '<div class="empty">No option data. Run <code>python tools/option_chain.py</code>.</div>';
+    el.innerHTML = '<div class="empty">Option data unavailable. NSE blocks cloud servers, so this panel holds the last good session until a local run refreshes it.</div>';
     return;
   }
   el.innerHTML = o.indices.map(i => `
@@ -296,7 +296,7 @@ function renderOptions(){
 function renderFii(){
   const f = S.fii;
   const el = document.getElementById('fiiAll');
-  if(!f){ el.innerHTML = '<div class="empty">No FII/DII data. Run <code>python tools/fii_all.py</code>.</div>'; return; }
+  if(!f){ el.innerHTML = '<div class="empty">FII/DII data unavailable. NSE blocks cloud servers, so this panel holds the last good session until a local run refreshes it.</div>'; return; }
 
   const cash = (f.cash||[]).filter(r => r && r.category);
   const fiiRow = cash.find(r => (r.category||'').toUpperCase().startsWith('FII')) || {};
@@ -335,7 +335,7 @@ function renderFii(){
 function renderFno(){
   const w = S.fno;
   const el = document.getElementById('fno');
-  if(!w){ el.innerHTML = '<div class="empty">No F&amp;O scan yet. Run <code>python tools/fno_scanner.py</code>.</div>'; return; }
+  if(!w){ el.innerHTML = '<div class="empty">F&amp;O scan unavailable. NSE blocks cloud servers, so this panel holds the last good session until a local run refreshes it.</div>'; return; }
 
   const tbl = (items, label, color) => {
     if(!items || !items.length) return `<div class="tiny" style="margin-bottom:14px"><b>${label}</b>: no setups matched.</div>`;
