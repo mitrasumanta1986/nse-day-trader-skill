@@ -249,16 +249,16 @@ function renderOptions(){
       <div class="kv"><span>Underlying / ATM</span><b>${fmt(i.underlying)} / ${fmt(i.atm_strike,0)}</b></div>
       <div class="kv"><span>Max pain</span><b class="amber">${fmt(i.max_pain,0)}</b></div>
       ${(i.resistance && i.resistance.length) ? `<div style="margin-top:10px">
-        <div class="tiny" style="color:var(--red)">RESISTANCE - highest call OI above spot</div>
+        <div class="tiny" style="color:var(--red)">RESISTANCE - nearest strong call OI above spot</div>
         ${i.resistance.map((r,n) => `<div class="kv">
-          <span>${n===0?'<b>':''}${fmt(r.strike,0)}${n===0?'</b>':''} <span style="color:#5d6b7d">${n===0?'writer wall':'next'}</span></span>
+          <span>${n===0?'<b>':''}${fmt(r.strike,0)}${n===0?'</b>':''} <span style="color:#5d6b7d">${r.distance!==undefined?('+' + fmt(r.distance,0) + ' pts'):'writer wall'}</span></span>
           <b class="down">${oiShort(r.oi)} <span style="color:#5d6b7d">(${r.chg_oi>=0?'+':''}${oiShort(r.chg_oi)})</span></b>
         </div>`).join('')}
       </div>` : ''}
       ${(i.support && i.support.length) ? `<div style="margin-top:10px">
-        <div class="tiny" style="color:var(--green)">SUPPORT - highest put OI below spot</div>
+        <div class="tiny" style="color:var(--green)">SUPPORT - nearest strong put OI below spot</div>
         ${i.support.map((r,n) => `<div class="kv">
-          <span>${n===0?'<b>':''}${fmt(r.strike,0)}${n===0?'</b>':''} <span style="color:#5d6b7d">${n===0?'writer wall':'next'}</span></span>
+          <span>${n===0?'<b>':''}${fmt(r.strike,0)}${n===0?'</b>':''} <span style="color:#5d6b7d">${r.distance!==undefined?('-' + fmt(r.distance,0) + ' pts'):'writer wall'}</span></span>
           <b class="up">${oiShort(r.oi)} <span style="color:#5d6b7d">(${r.chg_oi>=0?'+':''}${oiShort(r.chg_oi)})</span></b>
         </div>`).join('')}
       </div>` : ''}

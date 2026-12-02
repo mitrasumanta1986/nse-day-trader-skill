@@ -155,11 +155,23 @@ def build_chain(rows: list[dict], symbol: str, expiry: str) -> dict:
     call_writer = max(calls_above, key=lambda c: c["call_oi"], default=None)
     put_writer = max(puts_below, key=lambda c: c["put_oi"], default=None)
 
-    # Ranked levels: highest call OI above spot reads as resistance, highest
-    # put OI below spot reads as support. Three deep so you can see whether the
-    # biggest level stands alone or sits in a cluster.
-    resistance = sorted(calls_above, key=lambda c: c["call_oi"], reverse=True)[:1]
-    support = sorted(puts_below, key=lambda c: c["put_oi"], reverse=True)[:1]
+    # Nearest meaningful level, not the biggest one far away: among strikes
+    # holding at least a quarter of the side's peak open interest, take the one
+    # closest to spot. Call OI above spot reads as resistance, put OI below as
+    # support.
+    def nearest_level(pool: list[dict], oi_key: str, chg_key: str) -> dict | None:
+        """Of the three biggest OI strikes on this side, whichever sits closest."""
+        if not pool or not underlying:
+            return None
+        top3 = sorted(pool, key=lambda c: c[oi_key], reverse=True)[:3]
+        pick = min(top3, key=lambda c: abs(c["strike"] - underlying))
+        return {"strike": pick["strike"], "oi": pick[oi_key], "chg_oi": pick[chg_key],
+                "distance": round(abs(pick["strike"] - underlying), 2)}
+
+    resistance = [nearest_level(calls_above, "call_oi", "call_chg_oi")]
+    support = [nearest_level(puts_below, "put_oi", "put_chg_oi")]
+    resistance = [r for r in resistance if r]
+    support = [s for s in support if s]
 
     return {
         "symbol": symbol,
@@ -176,10 +188,8 @@ def build_chain(rows: list[dict], symbol: str, expiry: str) -> dict:
                          "chg_oi": call_writer["call_chg_oi"]} if call_writer else None),
         "put_writer": ({"strike": put_writer["strike"], "oi": put_writer["put_oi"],
                         "chg_oi": put_writer["put_chg_oi"]} if put_writer else None),
-        "resistance": [{"strike": c["strike"], "oi": c["call_oi"], "chg_oi": c["call_chg_oi"]}
-                       for c in resistance],
-        "support": [{"strike": c["strike"], "oi": c["put_oi"], "chg_oi": c["put_chg_oi"]}
-                    for c in support],
+        "resistance": resistance,
+        "support": support,
         "top_call_oi": [{"strike": c["strike"], "oi": c["call_oi"], "chg": c["call_chg_oi"]} for c in top_call],
         "top_put_oi": [{"strike": c["strike"], "oi": c["put_oi"], "chg": c["put_chg_oi"]} for c in top_put],
         "strikes": chain,
@@ -262,11 +272,12 @@ def main() -> None:
 
     print("INDEX OPTIONS  session:", payload["session"])
     for idx in payload["indices"]:
-        cw, pw = idx.get("call_writer") or {}, idx.get("put_writer") or {}
+        r = (idx.get("resistance") or [{}])[0]
+        s = (idx.get("support") or [{}])[0]
         print(f"  {idx['symbol']:<10} expiry {idx['expiry']}  spot {idx['underlying']}  "
               f"max pain {idx['max_pain']}  PCR {idx['pcr_oi']}")
-        print(f"  {'':<10} call writing {cw.get('strike')} ({cw.get('oi')} OI)  |  "
-              f"put writing {pw.get('strike')} ({pw.get('oi')} OI)")
+        print(f"  {'':<10} resistance {r.get('strike')} (+{r.get('distance')} pts, {r.get('oi')} OI)  |  "
+              f"support {s.get('strike')} (-{s.get('distance')} pts, {s.get('oi')} OI)")
     print(f"  JSON    : {json_path}")
     print(f"  Markdown: {md_path}")
     for err in payload["errors"]:
