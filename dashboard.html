@@ -289,17 +289,23 @@ function renderFii(){
   parts.push(`<div class="kv"><span>DII cash net</span><b class="${cls(diiRow.net_cr)}">Rs ${fmt(diiRow.net_cr,0)} Cr</b></div>`);
 
   if(f.fno && f.fno.oi_date){
+    const vals = f.fno.values_cr || {};
+    const fv = vals.FII || {}, dv = vals.DII || {};
+    const money = (v) => (v === null || v === undefined) ? '' :
+      ` <span style="color:#5d6b7d">(Rs ${fmt(v,0)} Cr)</span>`;
     parts.push(`<div class="tiny" style="margin:12px 0 6px">Equity derivatives - open interest, session ${esc(f.fno.oi_date)}</div>`);
-    parts.push(`<div class="kv"><span>FII index futures net</span><b class="${cls(fiiD.index_fut_net)}">${fmt(fiiD.index_fut_net,0)} contracts</b></div>`);
+    parts.push(`<div class="kv"><span>FII index futures net</span><b class="${cls(fiiD.index_fut_net)}">${fmt(fiiD.index_fut_net,0)} contracts${money(fv.index_fut_cr)}</b></div>`);
     parts.push(`<div class="kv"><span>FII index futures long %</span><b>${fiiD.index_fut_long_pct ?? '-' }%</b></div>`);
-    parts.push(`<div class="kv"><span>FII index options net</span><b class="${cls(fiiD.index_opt_net)}">${fmt(fiiD.index_opt_net,0)} contracts</b></div>`);
-    parts.push(`<div class="kv"><span>FII stock futures net</span><b class="${cls(fiiD.stock_fut_net)}">${fmt(fiiD.stock_fut_net,0)} contracts</b></div>`);
-    parts.push(`<div class="kv"><span>DII index futures net</span><b class="${cls(diiD.index_fut_net)}">${fmt(diiD.index_fut_net,0)} contracts</b></div>`);
-    parts.push(`<div class="kv"><span>DII stock futures net</span><b class="${cls(diiD.stock_fut_net)}">${fmt(diiD.stock_fut_net,0)} contracts</b></div>`);
+    parts.push(`<div class="kv"><span>FII index options net</span><b class="${cls(fiiD.index_opt_net)}">${fmt(fiiD.index_opt_net,0)} contracts${money(fv.index_opt_cr)}</b></div>`);
+    parts.push(`<div class="kv"><span>FII stock futures net</span><b class="${cls(fiiD.stock_fut_net)}">${fmt(fiiD.stock_fut_net,0)} contracts${money(fv.stock_fut_cr)}</b></div>`);
+    parts.push(`<div class="kv"><span>DII index futures net</span><b class="${cls(diiD.index_fut_net)}">${fmt(diiD.index_fut_net,0)} contracts${money(dv.index_fut_cr)}</b></div>`);
+    parts.push(`<div class="kv"><span>DII stock futures net</span><b class="${cls(diiD.stock_fut_net)}">${fmt(diiD.stock_fut_net,0)} contracts${money(dv.stock_fut_cr)}</b></div>`);
+    if(!Object.keys(vals).length)
+      parts.push(`<div class="tiny" style="color:var(--amber)">Rupee values unavailable for this run.</div>`);
   }
   if(f.errors && f.errors.length)
     parts.push(`<div class="tiny" style="color:var(--amber);margin-top:8px">${esc(f.errors.join('; '))}</div>`);
-  parts.push('<div class="tiny" style="margin-top:8px">F&amp;O figures are contract counts from NSE archives, not rupee values. A big short book can be a hedge.</div>');
+  parts.push('<div class="tiny" style="margin-top:8px">Contract counts are NSE participant-wise OI. Rupee values are notional estimates: net contracts x the session\u2019s average contract value for that instrument type. A big short book can be a hedge.</div>');
   el.innerHTML = parts.join('');
 }
 

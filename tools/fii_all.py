@@ -153,6 +153,39 @@ def nsemkt_num(value) -> float | None:
         return None
 
 
+def contract_notionals() -> tuple[str | None, dict[str, float]]:
+    """Average rupee notional per contract, by instrument type.
+
+    Participant-wise files report contract counts only, so value is estimated
+    from the same session's bhavcopy: settlement price x board lot, averaged
+    over every listed contract of that type. It is a notional estimate, not a
+    traded value.
+    """
+    try:
+        from option_chain import download_bhavcopy
+    except Exception:
+        return None, {}
+
+    try:
+        session, rows = download_bhavcopy()
+    except Exception:
+        return None, {}
+
+    totals: dict[str, list] = {}
+    for r in rows:
+        kind = r.get("FinInstrmTp")
+        if kind not in ("IDF", "STF", "IDO"):
+            continue
+        lot = num(r.get("NewBrdLotQty")) or 0
+        px = nsemkt_num(r.get("SttlmPric")) or nsemkt_num(r.get("ClsPric")) or 0.0
+        if lot > 0 and px > 0:
+            slot = totals.setdefault(kind, [0.0, 0])
+            slot[0] += px * lot
+            slot[1] += 1
+
+    return session, {k: (v[0] / v[1] if v[1] else 0.0) for k, v in totals.items()}
+
+
 def build(days_back: int) -> dict:
     oi_date, oi_text, oi_url = fetch_pair("oi", OI_URL, days_back)
     vol_date, vol_text, vol_url = fetch_pair("vol", VOL_URL, days_back)
@@ -179,6 +212,25 @@ def build(days_back: int) -> dict:
             payload["fno"]["derived"] = {p: derive(r) for p, r in parties.items()}
         except Exception as exc:
             payload["errors"].append(f"open interest: {exc}")
+
+        # Rupee notional per contract type, then each participant's net position
+        # expressed in crore so size is comparable across contracts.
+        bhav_session, notional = contract_notionals()
+        payload["fno"]["notional_session"] = bhav_session
+        payload["fno"]["avg_contract_value"] = {k: round(v, 2) for k, v in notional.items()}
+        values = {}
+        for party, d in (payload["fno"].get("derived") or {}).items():
+            values[party] = {
+                "index_fut_cr": round(d["index_fut_net"] * notional.get("IDF", 0.0) / 1e7, 1)
+                if notional.get("IDF") else None,
+                "index_opt_cr": round(d["index_opt_net"] * notional.get("IDO", 0.0) / 1e7, 1)
+                if notional.get("IDO") else None,
+                "stock_fut_cr": round(d["stock_fut_net"] * notional.get("STF", 0.0) / 1e7, 1)
+                if notional.get("STF") else None,
+            }
+        payload["fno"]["values_cr"] = values
+        if not notional:
+            payload["errors"].append("value estimate unavailable: bhavcopy not reachable")
     else:
         payload["errors"].append("open interest file not found for the last few sessions")
 
