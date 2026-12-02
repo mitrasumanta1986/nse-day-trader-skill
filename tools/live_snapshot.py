@@ -29,9 +29,7 @@ INSTRUMENTS = [
     ("BANK NIFTY", "^NSEBANK", ""),
     ("SENSEX", "^BSESN", ""),
     ("NIFTY MIDCAP 50", "^NSEMDCP50", ""),
-    # ^CNXSC has a data gap on Yahoo, so the smallcap line uses the Nifty
-    # Smallcap 250 ETF as a proxy. Labelled as such on the dashboard.
-    ("SMALLCAP 250 (ETF)", "HDFCSML250.NS", ""),
+
     ("INDIA VIX", "^INDIAVIX", ""),
     ("USD / INR", "INR=X", "Rs "),
     ("BRENT CRUDE", "BZ=F", "$"),
@@ -60,6 +58,46 @@ def yahoo(symbol: str, interval: str, range_: str) -> list[tuple[int, float]]:
     stamps = res.get("timestamp") or []
     closes = ((res.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
     return [(t, c) for t, c in zip(stamps, closes) if c is not None]
+
+
+def nse_index_smallcap() -> dict | None:
+    """Official NIFTY Smallcap 100 close from NSE's daily index file.
+
+    NSE does not publish a Smallcap 50 index, and Yahoo's smallcap symbol only
+    returns a single bar, so this uses NSE's own end-of-day index snapshot.
+    """
+    today = dt.datetime.now(IST).date()
+    for back in range(6):
+        day = today - dt.timedelta(days=back)
+        if day.weekday() >= 5:
+            continue
+        url = ("https://nsearchives.nseindia.com/content/indices/"
+               f"ind_close_all_{day.strftime('%d%m%Y')}.csv")
+        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                text = resp.read().decode("utf-8", "replace")
+        except Exception:
+            continue
+
+        for line in text.splitlines():
+            cells = line.split(",")
+            if len(cells) < 8:
+                continue
+            if cells[0].strip().upper() != "NIFTY SMALLCAP 100":
+                continue
+            try:
+                return {
+                    "label": "SMALLCAP 100",
+                    "symbol": "NSE:NIFTYSMLCAP100",
+                    "unit": "",
+                    "close": float(cells[5]),
+                    "change_pct": float(cells[7]),
+                    "note": f"NSE official, {cells[1].strip()} close",
+                }
+            except (ValueError, IndexError):
+                continue
+    return None
 
 
 def mcx_quotes() -> tuple[list[dict], list[str]]:
@@ -143,6 +181,15 @@ def main() -> None:
             rows.append(quote_for(label, symbol, unit))
         except Exception as exc:
             errors.append(f"{label} ({symbol}): {exc}")
+
+    try:
+        small = nse_index_smallcap()
+        if small:
+            rows.append(small)
+        else:
+            errors.append("smallcap: NSE index file unavailable")
+    except Exception as exc:
+        errors.append(f"smallcap: {exc}")
 
     # Real MCX front-month contracts, from Moneycontrol.
     try:
