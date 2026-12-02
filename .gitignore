@@ -11,3 +11,6 @@ __pycache__/
 
 # scratch
 dom.html
+
+# stray default output folder
+nse-trader/
