@@ -16,6 +16,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import os
+import re
 import urllib.parse
 import urllib.request
 
@@ -60,44 +61,53 @@ def yahoo(symbol: str, interval: str, range_: str) -> list[tuple[int, float]]:
     return [(t, c) for t, c in zip(stamps, closes) if c is not None]
 
 
-def nse_index_smallcap() -> dict | None:
-    """Official NIFTY Smallcap 100 close from NSE's daily index file.
+BS_INDICES_URL = "https://www.business-standard.com/markets/nse-indian-indices"
+BS_WANTED = ["Nifty Smallcap 50", "Nifty Smallcap 50 Index", "Nifty Smallcap 100"]
 
-    NSE does not publish a Smallcap 50 index, and Yahoo's smallcap symbol only
-    returns a single bar, so this uses NSE's own end-of-day index snapshot.
+
+def bs_index_smallcap() -> dict | None:
+    """Nifty Smallcap 50 from Business Standard's indices page.
+
+    The page embeds a JSON array of every index with open/prev_close/latest/chg.
+    Yahoo does not carry the smallcap indices and NSE's own site blocks scripts,
+    so Business Standard is the source here.
     """
-    today = dt.datetime.now(IST).date()
-    for back in range(6):
-        day = today - dt.timedelta(days=back)
-        if day.weekday() >= 5:
-            continue
-        url = ("https://nsearchives.nseindia.com/content/indices/"
-               f"ind_close_all_{day.strftime('%d%m%Y')}.csv")
-        req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "*/*"})
-        try:
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                text = resp.read().decode("utf-8", "replace")
-        except Exception:
-            continue
+    req = urllib.request.Request(BS_INDICES_URL, headers={"User-Agent": UA, "Accept": "*/*"})
+    with urllib.request.urlopen(req, timeout=30) as resp:
+        html = resp.read().decode("utf-8", "replace")
 
-        for line in text.splitlines():
-            cells = line.split(",")
-            if len(cells) < 8:
-                continue
-            if cells[0].strip().upper() != "NIFTY SMALLCAP 100":
-                continue
-            try:
-                return {
-                    "label": "SMALLCAP 100",
-                    "symbol": "NSE:NIFTYSMLCAP100",
-                    "unit": "",
-                    "close": float(cells[5]),
-                    "change_pct": float(cells[7]),
-                    "note": f"NSE official, {cells[1].strip()} close",
-                }
-            except (ValueError, IndexError):
-                continue
-    return None
+    best = None
+    for blob in re.findall(r'\{[^{}]*"lname"\s*:\s*"[^"]+"[^{}]*\}', html):
+        try:
+            row = json.loads(blob)
+        except ValueError:
+            continue
+        name = (row.get("lname") or row.get("co_name") or "").strip()
+        if name not in BS_WANTED:
+            continue
+        if name == "Nifty Smallcap 50" or best is None:
+            best = row
+        if name == "Nifty Smallcap 50":
+            break
+
+    if not best:
+        return None
+
+    try:
+        latest = float(best["latest"])
+        chg = float(best.get("per_chg") or 0)
+    except (KeyError, TypeError, ValueError):
+        return None
+
+    name = (best.get("lname") or "Nifty Smallcap 50").replace("Nifty ", "")
+    return {
+        "label": name.upper(),
+        "symbol": "BS:NIFTYSMALLCAP50",
+        "unit": "",
+        "close": round(latest, 2),
+        "change_pct": round(chg, 2),
+        "note": "Business Standard",
+    }
 
 
 def mcx_quotes() -> tuple[list[dict], list[str]]:
@@ -183,7 +193,7 @@ def main() -> None:
             errors.append(f"{label} ({symbol}): {exc}")
 
     try:
-        small = nse_index_smallcap()
+        small = bs_index_smallcap()
         if small:
             rows.append(small)
         else:
