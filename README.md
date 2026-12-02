@@ -10,7 +10,9 @@ buy/sell advice. NSE data can be delayed — confirm prices with your broker.
 
 ## Live dashboard
 
-The dashboard is published by GitHub Actions and refreshed automatically on NSE trading days:
+**https://mitrasumanta1986.github.io/nse-day-trader-skill/**
+
+Published by GitHub Actions and refreshed automatically on NSE trading days:
 
 - **16:15 IST** — after market close
 - **08:45 IST** — before market open
