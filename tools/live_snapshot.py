@@ -33,10 +33,13 @@ INSTRUMENTS = [
     # Smallcap 250 ETF as a proxy. Labelled as such on the dashboard.
     ("SMALLCAP 250 (ETF)", "HDFCSML250.NS", ""),
     ("INDIA VIX", "^INDIAVIX", ""),
-    ("GOLD (COMEX)", "GC=F", "$"),
-    ("SILVER (COMEX)", "SI=F", "$"),
+    ("USD / INR", "INR=X", "Rs "),
     ("BRENT CRUDE", "BZ=F", "$"),
 ]
+
+# Used only to derive rupee metal rates; not shown directly.
+METAL_FEEDS = {"gold": "GC=F", "silver": "SI=F"}
+OUNCE_GRAMS = 31.1035
 
 
 def yahoo(symbol: str, interval: str, range_: str) -> list[tuple[int, float]]:
@@ -102,6 +105,37 @@ def main() -> None:
         except Exception as exc:
             errors.append(f"{label} ({symbol}): {exc}")
 
+    # MCX blocks scripted access (HTTP 403) and no free feed mirrors its
+    # contracts, so rupee metal rates are derived: COMEX $/oz x USD/INR,
+    # converted to the MCX quoting units (gold per 10 g, silver per kg).
+    # Actual MCX prints sit above this by the import duty and GST margin.
+    usd_px = {q["label"]: q["close"] for q in rows}
+    usdinr = usd_px.get("USD / INR")
+    if usdinr:
+        for metal, symbol in METAL_FEEDS.items():
+            try:
+                bars = yahoo(symbol, "1d", "1mo")
+                if len(bars) < 2:
+                    continue
+                usd = bars[-1][1]
+                chg = (usd / bars[-2][1] - 1) * 100 if bars[-2][1] else None
+                if metal == "gold":
+                    rows.append({
+                        "label": "GOLD (MCX-implied)", "symbol": symbol, "unit": "Rs ",
+                        "close": round(usd * usdinr * 10 / OUNCE_GRAMS),
+                        "change_pct": round(chg, 2) if chg is not None else None,
+                        "note": "per 10 g - implied, MCX prints higher by duty+GST",
+                    })
+                else:
+                    rows.append({
+                        "label": "SILVER (MCX-implied)", "symbol": symbol, "unit": "Rs ",
+                        "close": round(usd * usdinr * 1000 / OUNCE_GRAMS),
+                        "change_pct": round(chg, 2) if chg is not None else None,
+                        "note": "per kg - implied, MCX prints higher by duty+GST",
+                    })
+            except Exception as exc:
+                errors.append(f"{metal}: {exc}")
+
     payload = {
         "generated_ist": now.isoformat(timespec="seconds"),
         "session": session_state(now),
@@ -118,8 +152,8 @@ def main() -> None:
     for r in rows:
         print(f"  {r['label']:<17} {r['unit']}{r['close']:>12,.2f}  "
               f"{(r['change_pct'] if r['change_pct'] is not None else 0):+.2f}%"
-              f"{'' if r['intraday'] else '  (close)'}")
-    print(f"  session {payload['session']}  ->  {path}  ({len(rows)}/{len(INSTRUMENTS)})")
+              f"{'' if r.get('intraday') else '  (close)'}")
+    print(f"  session {payload['session']}  ->  {path}  ({len(rows)} quotes)")
     for e in errors:
         print(f"  warning: {e}")
 

@@ -445,6 +445,7 @@ function renderLive(d){
       <div class="tiny">${esc(x.label)}</div>
       <div class="big ${cls(x.change_pct)}">${x.unit||''}${fmt(x.close)}</div>
       <div class="tiny ${cls(x.change_pct)}">${pct(x.change_pct)}</div>
+      ${x.note ? `<div class="tiny" style="color:#5d6b7d">${esc(x.note)}</div>` : ''}
     </div>`).join('')
     : '<div class="empty">Live feed unavailable.</div>';
 }
