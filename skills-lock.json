@@ -1,0 +1,89 @@
+{
+  "skills": {
+    "nse-trader": {
+      "commit": "15c04f1c18a8ab83d6ce3fec5b90de68a4482cb3",
+      "computedHash": "d1908f2bb9823f5407abc286eb17de238550490d83f6d270ce6b2c211dba5372",
+      "skillPath": "nse-trader/SKILL.md",
+      "source": "sanT-0/nse-day-trader-skills",
+      "sourceType": "github"
+    },
+    "nse-trader-alerts": {
+      "commit": "15c04f1c18a8ab83d6ce3fec5b90de68a4482cb3",
+      "computedHash": "1417e4fa79abb21f0e66ebc9c41b16920713b35911936864a8d4879f83e3f71f",
+      "skillPath": "nse-trader-alerts/SKILL.md",
+      "source": "sanT-0/nse-day-trader-skills",
+      "sourceType": "github"
+    },
+    "nse-trader-analyst": {
+      "commit": "15c04f1c18a8ab83d6ce3fec5b90de68a4482cb3",
+      "computedHash": "f97d869626f4ffedd3457484a9fb0178c1c0fc19340f742aff7893c33a861abd",
+      "skillPath": "nse-trader-analyst/SKILL.md",
+      "source": "sanT-0/nse-day-trader-skills",
+      "sourceType": "github"
+    },
+    "nse-trader-broker": {
+      "commit": "15c04f1c18a8ab83d6ce3fec5b90de68a4482cb3",
+      "computedHash": "46688e4495a216adcd338c3b7523638ba2aa5a8d8658d6aa164740f2d449c771",
+      "skillPath": "nse-trader-broker/SKILL.md",
+      "source": "sanT-0/nse-day-trader-skills",
+      "sourceType": "github"
+    },
+    "nse-trader-budget": {
+      "commit": "15c04f1c18a8ab83d6ce3fec5b90de68a4482cb3",
+      "computedHash": "7536d155f32f5dc26052102ac0d1e7722b2fa7c1d80edd84dd82345138ca3c3d",
+      "skillPath": "nse-trader-budget/SKILL.md",
+      "source": "sanT-0/nse-day-trader-skills",
+      "sourceType": "github"
+    },
+    "nse-trader-entry": {
+      "commit": "15c04f1c18a8ab83d6ce3fec5b90de68a4482cb3",
+      "computedHash": "3438a977e8a0a7d1d548bd96cdc63ed9e60722f9617315e09756b52df418b730",
+      "skillPath": "nse-trader-entry/SKILL.md",
+      "source": "sanT-0/nse-day-trader-skills",
+      "sourceType": "github"
+    },
+    "nse-trader-exit": {
+      "commit": "15c04f1c18a8ab83d6ce3fec5b90de68a4482cb3",
+      "computedHash": "ef790985f49dab0bb279d900677ab95b5b0299547eee51437c068fa29d680172",
+      "skillPath": "nse-trader-exit/SKILL.md",
+      "source": "sanT-0/nse-day-trader-skills",
+      "sourceType": "github"
+    },
+    "nse-trader-flows": {
+      "commit": "15c04f1c18a8ab83d6ce3fec5b90de68a4482cb3",
+      "computedHash": "d7d2d85185d69f42cb318e0237207b2cfff58f3a08bf8e410e063902698ba55a",
+      "skillPath": "nse-trader-flows/SKILL.md",
+      "source": "sanT-0/nse-day-trader-skills",
+      "sourceType": "github"
+    },
+    "nse-trader-market": {
+      "commit": "15c04f1c18a8ab83d6ce3fec5b90de68a4482cb3",
+      "computedHash": "882f4898fc2c39c36110a6807cbf2045adae4ee0db0ecf02b5dcd09562506da1",
+      "skillPath": "nse-trader-market/SKILL.md",
+      "source": "sanT-0/nse-day-trader-skills",
+      "sourceType": "github"
+    },
+    "nse-trader-news": {
+      "commit": "15c04f1c18a8ab83d6ce3fec5b90de68a4482cb3",
+      "computedHash": "a0867aa2d9f9838230d6e5017c21b21ed5d5b9cb58b1398f6583fc0ca8ad2080",
+      "skillPath": "nse-trader-news/SKILL.md",
+      "source": "sanT-0/nse-day-trader-skills",
+      "sourceType": "github"
+    },
+    "nse-trader-scanner": {
+      "commit": "15c04f1c18a8ab83d6ce3fec5b90de68a4482cb3",
+      "computedHash": "9983128c4bee39da649c4ce24b21692c111281fc5acfaa92b1cbd29dca9137c5",
+      "skillPath": "nse-trader-scanner/SKILL.md",
+      "source": "sanT-0/nse-day-trader-skills",
+      "sourceType": "github"
+    },
+    "nse-trader-timemachine": {
+      "commit": "15c04f1c18a8ab83d6ce3fec5b90de68a4482cb3",
+      "computedHash": "86f6373ee05d6ef77d7f8155950af6e92182d4bba6df9af79f5c158723f206f4",
+      "skillPath": "nse-trader-timemachine/SKILL.md",
+      "source": "sanT-0/nse-day-trader-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

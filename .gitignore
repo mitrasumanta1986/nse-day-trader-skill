@@ -1,0 +1,13 @@
+# generated output
+reports/
+*.log
+
+# python
+__pycache__/
+*.pyc
+
+# local agent symlinks (Windows-specific, regenerated per machine)
+.claude/
+
+# scratch
+dom.html

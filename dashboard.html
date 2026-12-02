@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NSE Day Trader - Dashboard</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#131a22; --panel2:#182230; --line:#22303f;
+    --txt:#e6edf3; --dim:#8b9bb0; --green:#2fbf71; --red:#e5484d;
+    --amber:#e5a50a; --blue:#4a9eff;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; background:var(--bg); color:var(--txt);
+    font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  header{
+    display:flex; align-items:center; gap:16px; flex-wrap:wrap;
+    padding:14px 22px; background:var(--panel); border-bottom:1px solid var(--line);
+    position:sticky; top:0; z-index:20;
+  }
+  header h1{font-size:16px; margin:0; letter-spacing:.5px; font-weight:600}
+  header h1 span{color:var(--green)}
+  .pill{
+    font-size:11px; padding:3px 9px; border-radius:999px; background:var(--panel2);
+    border:1px solid var(--line); color:var(--dim); letter-spacing:.4px;
+  }
+  .pill.live{color:var(--green); border-color:#1d5c3a}
+  .spacer{flex:1}
+  main{max-width:1240px; margin:0 auto; padding:22px}
+  .grid{display:grid; gap:16px}
+  .g3{grid-template-columns:repeat(auto-fit,minmax(240px,1fr))}
+  .g2{grid-template-columns:repeat(auto-fit,minmax(360px,1fr))}
+  section.card{
+    background:var(--panel); border:1px solid var(--line);
+    border-radius:12px; padding:16px 18px;
+  }
+  section.card h2{
+    font-size:12px; text-transform:uppercase; letter-spacing:1.2px;
+    color:var(--dim); margin:0 0 14px; font-weight:600;
+  }
+  .score-wrap{display:flex; align-items:center; gap:22px; flex-wrap:wrap}
+  .gauge{position:relative; width:132px; height:132px; flex:none}
+  .gauge svg{transform:rotate(-90deg)}
+  .gauge .val{
+    position:absolute; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center;
+  }
+  .gauge .val b{font-size:30px; line-height:1}
+  .gauge .val small{color:var(--dim); font-size:10px; letter-spacing:1px}
+  .meta{font-size:12.5px; color:var(--dim); line-height:1.9}
+  .meta b{color:var(--txt); font-weight:600}
+  .kv{display:flex; justify-content:space-between; padding:7px 0; border-bottom:1px dashed var(--line); font-size:13px}
+  .kv:last-child{border-bottom:0}
+  .up{color:var(--green)} .down{color:var(--red)} .amber{color:var(--amber)}
+  .big{font-size:22px; font-weight:600}
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th{
+    text-align:left; font-size:10.5px; text-transform:uppercase; letter-spacing:.9px;
+    color:var(--dim); padding:6px 8px; border-bottom:1px solid var(--line); font-weight:600;
+  }
+  td{padding:8px 8px; border-bottom:1px solid #1a2431}
+  tr:last-child td{border-bottom:0}
+  .tag{
+    display:inline-block; font-size:10.5px; padding:2px 7px; margin:1px 3px 1px 0;
+    border-radius:5px; background:#1e2b3a; color:#9dc0e0; border:1px solid #2a3b4d;
+  }
+  .empty{color:var(--dim); font-size:13px; padding:10px 0}
+  input,select,button{font-family:inherit; font-size:13px}
+  input,select{
+    width:100%; background:#0e151c; border:1px solid var(--line); color:var(--txt);
+    padding:8px 10px; border-radius:8px; outline:none;
+  }
+  input:focus,select:focus{border-color:var(--blue)}
+  label.f{display:block; font-size:11px; color:var(--dim); margin:0 0 5px; letter-spacing:.4px}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px}
+  button{
+    background:var(--green); color:#04170d; border:0; padding:9px 16px;
+    border-radius:8px; font-weight:600; cursor:pointer;
+  }
+  button:hover{filter:brightness(1.08)}
+  button.ghost{background:transparent; color:var(--dim); border:1px solid var(--line)}
+  button.ghost:hover{color:var(--txt); border-color:var(--dim)}
+  .out{
+    margin-top:12px; background:#0e151c; border:1px solid var(--line);
+    border-radius:8px; padding:12px 14px; font-size:13px; line-height:1.9;
+  }
+  .chk{display:flex; gap:9px; align-items:flex-start; padding:7px 0; font-size:13px; color:#c8d4e0}
+  .chk input{width:auto; margin-top:2px; accent-color:var(--green)}
+  .chk.done{color:var(--dim); text-decoration:line-through}
+  .bar{height:7px; border-radius:6px; background:#1b2733; overflow:hidden; margin:6px 0 2px}
+  .bar i{display:block; height:100%; border-radius:6px; background:var(--green)}
+  .warn{
+    background:#2a2010; border:1px solid #4d3c14; color:#e3c483;
+    padding:10px 14px; border-radius:8px; font-size:12.5px; margin-bottom:16px;
+  }
+  footer{color:#5d6b7d; font-size:11.5px; padding:26px 22px 40px; text-align:center; line-height:1.9}
+  .tiny{font-size:11px; color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <h1>NSE DAY TRADER <span>DASHBOARD</span></h1>
+  <span class="pill" id="sessionPill">loading</span>
+  <span class="pill" id="asOfPill">-</span>
+  <div class="spacer"></div>
+  <span class="tiny" id="stamp">-</span>
+</header>
+
+<main>
+  <div id="banner" class="warn" style="display:none"></div>
+
+  <div class="grid g2" style="margin-bottom:16px">
+    <section class="card">
+      <h2>Market health</h2>
+      <div class="score-wrap">
+        <div class="gauge">
+          <svg width="132" height="132" viewBox="0 0 132 132">
+            <circle cx="66" cy="66" r="57" fill="none" stroke="#1b2733" stroke-width="11"/>
+            <circle id="arc" cx="66" cy="66" r="57" fill="none" stroke="var(--green)"
+                    stroke-width="11" stroke-linecap="round"
+                    stroke-dasharray="358" stroke-dashoffset="358"/>
+          </svg>
+          <div class="val"><b id="scoreVal">--</b><small>OF 100</small></div>
+        </div>
+        <div style="flex:1; min-width:200px">
+          <div class="kv"><span>Label</span><b id="scoreLabel">-</b></div>
+          <div class="kv"><span>Data confidence</span><b id="confidence">-</b></div>
+          <div class="kv"><span>Universe scanned</span><b id="universe">-</b></div>
+          <div class="kv"><span>Snapshot</span><b id="snapshot">-</b></div>
+        </div>
+      </div>
+      <div class="meta" style="margin-top:14px" id="interpretation"></div>
+      <div id="scoreParts" style="margin-top:12px"></div>
+    </section>
+
+    <section class="card">
+      <h2>Indices</h2>
+      <div class="grid g3" id="indexCards"></div>
+    </section>
+  </div>
+
+  <div class="grid g2" style="margin-bottom:16px">
+    <section class="card">
+      <h2>Breadth</h2>
+      <div id="breadth"></div>
+    </section>
+    <section class="card">
+      <h2>Sector rotation</h2>
+      <div id="sectors"></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-bottom:16px">
+    <h2>Watchlist - latest scan</h2>
+    <div id="watchlist"></div>
+  </section>
+
+  <div class="grid g2" style="margin-bottom:16px">
+    <section class="card">
+      <h2>Position size calculator</h2>
+      <div class="row">
+        <div><label class="f">Capital (Rs)</label><input id="psCap" type="number" value="100000" /></div>
+        <div><label class="f">Risk per trade (%)</label><input id="psRisk" type="number" value="1" step="0.25" /></div>
+      </div>
+      <div class="row">
+        <div><label class="f">Entry price</label><input id="psEntry" type="number" value="100" /></div>
+        <div><label class="f">Stop price</label><input id="psStop" type="number" value="98" /></div>
+      </div>
+      <div class="row">
+        <div><label class="f">Target price (optional)</label><input id="psTarget" type="number" placeholder="for R:R" /></div>
+        <div><label class="f">Leverage / margin x</label><input id="psLev" type="number" value="1" step="0.5" /></div>
+      </div>
+      <div class="out" id="psOut">Enter values to size the trade.</div>
+    </section>
+
+    <section class="card">
+      <h2>Expectancy - is your edge real?</h2>
+      <div class="row">
+        <div><label class="f">Win rate (%)</label><input id="exWin" type="number" value="45" /></div>
+        <div><label class="f">Avg win (R)</label><input id="exWinR" type="number" value="1.8" step="0.1" /></div>
+      </div>
+      <div class="row">
+        <div><label class="f">Avg loss (R)</label><input id="exLossR" type="number" value="1" step="0.1" /></div>
+        <div><label class="f">Trades per month</label><input id="exN" type="number" value="20" /></div>
+      </div>
+      <div class="out" id="exOut"></div>
+    </section>
+  </div>
+
+  <div class="grid g2" style="margin-bottom:16px">
+    <section class="card">
+      <h2>Pre-trade checklist</h2>
+      <div id="checklist"></div>
+      <div class="tiny" style="margin-top:10px" id="chkCount"></div>
+      <button class="ghost" style="margin-top:12px" onclick="resetChecklist()">Reset</button>
+    </section>
+
+    <section class="card">
+      <h2>Trade journal</h2>
+      <div class="row">
+        <div><label class="f">Date</label><input id="jDate" type="date" /></div>
+        <div><label class="f">Symbol</label><input id="jSym" placeholder="RELIANCE" /></div>
+      </div>
+      <div class="row">
+        <div><label class="f">Entry</label><input id="jEntry" type="number" /></div>
+        <div><label class="f">Stop</label><input id="jStop" type="number" /></div>
+      </div>
+      <div class="row">
+        <div><label class="f">Exit</label><input id="jExit" type="number" /></div>
+        <div><label class="f">Qty</label><input id="jQty" type="number" /></div>
+      </div>
+      <div style="display:flex; gap:10px">
+        <button onclick="addTrade()">Add trade</button>
+        <button class="ghost" onclick="exportCsv()">Export CSV</button>
+      </div>
+      <div id="jStats" class="out" style="margin-top:14px"></div>
+      <div id="jList" style="margin-top:8px"></div>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>How to actually get better</h2>
+    <div class="grid g3">
+      <div>
+        <b style="font-size:13px">1. Fixed risk, not fixed size</b>
+        <p class="tiny" style="margin:6px 0 0">Risk a constant small % of capital per trade (0.5-1%). Your edge only compounds when a losing streak cannot remove you. Size from the stop, never from conviction.</p>
+      </div>
+      <div>
+        <b style="font-size:13px">2. Log every trade</b>
+        <p class="tiny" style="margin:6px 0 0">Record entry, stop, exit and the reason. After 30 trades your journal tells you which setup actually pays. Without it you are guessing at your own results.</p>
+      </div>
+      <div>
+        <b style="font-size:13px">3. Judge R, not rupees</b>
+        <p class="tiny" style="margin:6px 0 0">A 1R win is the same trade on a Rs 10,000 account and a Rs 10 lakh account. Track R multiples so progress is comparable as capital changes.</p>
+      </div>
+      <div>
+        <b style="font-size:13px">4. Set the stop first</b>
+        <p class="tiny" style="margin:6px 0 0">Stop and target are decided before the order. A stop you move is not a stop. The nse-trader-exit skill exists so this decision happens before emotion arrives.</p>
+      </div>
+      <div>
+        <b style="font-size:13px">5. One setup at a time</b>
+        <p class="tiny" style="margin:6px 0 0">Pick the breakout, the pullback or the range - not all three. Mastery is depth in one pattern, not breadth across six.</p>
+      </div>
+      <div>
+        <b style="font-size:13px">6. Survive the flat months</b>
+        <p class="tiny" style="margin:6px 0 0">Expect losing months. Track drawdown as carefully as returns; a strategy you abandon in month two never gets to prove itself.</p>
+      </div>
+    </div>
+    <p class="tiny" style="margin-top:16px">
+      Learn the mechanics: <a href="https://www.nseindia.com/learn" target="_blank" rel="noreferrer" style="color:var(--blue)">NSE Academy</a> ·
+      <a href="https://investor.sebi.gov.in/" target="_blank" rel="noreferrer" style="color:var(--blue)">SEBI investor education</a>.
+      Paper trade first: the skills here produce a plan, not a fill.
+    </p>
+  </section>
+</main>
+
+<footer>
+  Generated locally from the nse-trader skill pack. NSE data may be delayed &mdash; confirm prices with your broker.<br />
+  This dashboard is analysis and education only. It does not place orders and is not investment advice.
+</footer>
+
+<script>
+const S = { market:null, scan:null };
+
+/* ---------- helpers ---------- */
+const fmt = (n, d=2) => (n===null||n===undefined||isNaN(n)) ? '-' :
+  Number(n).toLocaleString('en-IN',{minimumFractionDigits:d, maximumFractionDigits:d});
+const pct = n => (n===null||n===undefined||isNaN(n)) ? '-' : (n>0?'+':'') + Number(n).toFixed(2) + '%';
+const cls = n => n>0 ? 'up' : n<0 ? 'down' : '';
+const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function fetchJson(path){
+  const res = await fetch(path + '?t=' + Date.now(), {cache:'no-store'});
+  if(!res.ok) throw new Error(res.status);
+  return res.json();
+}
+
+function banner(msg){
+  const b = document.getElementById('banner');
+  b.style.display = 'block'; b.innerHTML = msg;
+}
+
+/* ---------- load ---------- */
+async function load(){
+  let missing = [];
+  try { S.market = await fetchJson('reports/market/market.json'); }
+  catch(e){ missing.push('market'); }
+  try { S.scan = await fetchJson('reports/scan/watchlist.json'); }
+  catch(e){ missing.push('scan'); }
+
+  if(missing.length){
+    banner('<b>No report data yet.</b> Run <code>START-NSE-Trader.bat</code> and pick option [1] or [3], then reload this page. ' +
+           'If you opened this file by double-clicking, close it and use <code>OPEN-DASHBOARD.bat</code> instead.');
+  }
+  renderMarket();
+  renderScan();
+}
+
+/* ---------- market ---------- */
+function renderMarket(){
+  const m = S.market;
+  if(!m){ return; }
+  const score = m.score?.score ?? m.score?.total ?? m.score?.value ?? null;
+  const label = m.score?.zone ?? m.score?.label ?? m.score?.band ?? '-';
+
+  document.getElementById('sessionPill').textContent = m.snapshot_type || 'UNKNOWN';
+  document.getElementById('asOfPill').textContent = 'as of ' + (m.as_of_date || '-');
+  document.getElementById('stamp').textContent = 'generated ' + (m.generated_ist || '').replace('T',' ').slice(0,16) + ' IST';
+
+  if(score !== null){
+    document.getElementById('scoreVal').textContent = Number(score).toFixed(0);
+    const arc = document.getElementById('arc');
+    arc.style.strokeDashoffset = String(358 - (358 * Math.min(100, Math.max(0, score)) / 100));
+    arc.style.stroke = score >= 60 ? 'var(--green)' : score >= 40 ? 'var(--amber)' : 'var(--red)';
+  }
+  document.getElementById('scoreLabel').textContent = label;
+  document.getElementById('confidence').textContent =
+    (typeof m.confidence === 'string' ? m.confidence : m.confidence?.level) ||
+    m.data_confidence || '-';
+
+  const parts = m.score?.components || [];
+  document.getElementById('scoreParts').innerHTML = parts.length ?
+    '<div class="tiny" style="margin-bottom:6px">Score components</div>' +
+    parts.map(c => {
+      const pctW = c.max_points ? Math.round(c.points / c.max_points * 100) : 0;
+      return `<div style="margin-bottom:7px">
+        <div class="tiny" style="display:flex;justify-content:space-between">
+          <span>${esc(c.name)}</span><span>${fmt(c.points,1)} / ${c.max_points}</span></div>
+        <div class="bar"><i style="width:${Math.max(0,Math.min(100,pctW))}%;background:${c.available?'var(--green)':'#39485a'}"></i></div>
+      </div>`;
+    }).join('') : '';
+  document.getElementById('universe').textContent = (m.universe_scanned ?? '-') + ' / ' + (m.universe_total ?? '-');
+  document.getElementById('snapshot').textContent = (m.snapshot_type || '-').replace(/_/g,' ');
+  document.getElementById('interpretation').textContent = m.interpretation || '';
+
+  const cards = [];
+  for(const k of ['nifty','bank','vix']){
+    const x = m[k]; if(!x) continue;
+    cards.push(`<div>
+      <div class="tiny">${esc(x.label)}</div>
+      <div class="big ${cls(x.change_1d_pct)}">${fmt(x.close)}</div>
+      <div class="tiny ${cls(x.change_1d_pct)}">${pct(x.change_1d_pct)} today</div>
+      <div class="tiny" style="margin-top:6px">5D ${pct(x.change_5d_pct)} · 20D ${pct(x.change_20d_pct)}</div>
+      <div class="tiny">${esc(x.trend || '')} · 20DMA ${x.above_sma20 ? 'above':'below'}</div>
+    </div>`);
+  }
+  document.getElementById('indexCards').innerHTML = cards.join('');
+
+  const b = m.breadth;
+  if(b){
+    const ap = b.advancers_pct ?? 0;
+    document.getElementById('breadth').innerHTML = `
+      <div class="kv"><span>Advancers</span><b class="up">${b.advancers ?? '-'}</b></div>
+      <div class="kv"><span>Decliners</span><b class="down">${b.decliners ?? '-'}</b></div>
+      <div class="kv"><span>Unchanged</span><b>${b.unchanged ?? '-'}</b></div>
+      <div style="margin-top:10px">
+        <div class="tiny">Advance / decline: ${ap.toFixed(1)}% advancing</div>
+        <div class="bar"><i style="width:${Math.min(100,ap)}%"></i></div>
+      </div>
+      <div class="kv"><span>Above 20 DMA</span><b>${fmt(b.above_sma20_pct,1)}%</b></div>
+      <div class="kv"><span>Above 50 DMA</span><b>${fmt(b.above_sma50_pct,1)}%</b></div>
+      <div class="kv"><span>Coverage</span><b>${fmt(b.coverage_pct,1)}%</b></div>`;
+  }
+
+  const f = m.flows;
+  if(f && (f.fii_net_cr ?? f.fii_net) !== undefined && (f.fii_net_cr ?? f.fii_net) !== null){
+    document.getElementById('breadth').innerHTML += `
+      <div class="tiny" style="margin-top:14px">FII / DII cash flow - session ${esc(f.data_date || f.market_session_date || '-')}
+        <span class="pill" style="font-size:10px;padding:1px 6px">${esc(f.freshness_status || f.data_status || '')}</span></div>
+      <div class="kv"><span>FII net</span><b class="${cls(f.fii_net_cr ?? f.fii_net)}">Rs ${fmt(f.fii_net_cr ?? f.fii_net,0)} Cr</b></div>
+      <div class="kv"><span>DII net</span><b class="${cls(f.dii_net_cr ?? f.dii_net)}">Rs ${fmt(f.dii_net_cr ?? f.dii_net,0)} Cr</b></div>`;
+  }
+
+  const s = m.sectors;
+  if(s){
+    const rows = [...(s.leaders||[])].map(x =>
+      `<div class="kv"><span>${esc(x.label)}</span><b class="${cls(x.change_1d_pct)}">${pct(x.change_1d_pct)}</b></div>`);
+    document.getElementById('sectors').innerHTML =
+      `<div class="tiny" style="margin-bottom:8px">${s.positive ?? 0} up / ${s.negative ?? 0} down · avg ${pct(s.average_change_pct)}</div>` +
+      (rows.length ? rows.join('') : '<div class="empty">No sector data.</div>');
+  } else {
+    document.getElementById('sectors').innerHTML = '<div class="empty">Sectors skipped in this run.</div>';
+  }
+}
+
+/* ---------- scan ---------- */
+function renderScan(){
+  const w = S.scan;
+  const el = document.getElementById('watchlist');
+  if(!w){ return; }
+  if(!w.items || !w.items.length){
+    el.innerHTML = `<div class="empty">No setups matched in the last scan
+      (${w.scanned ?? 0} symbols, ${esc(w.mode||'daily')}). This is normal on a quiet day -
+      a short watchlist is information, not a failure.</div>`;
+    return;
+  }
+  const rows = w.items.map(i => `<tr>
+      <td><b>${esc(i.symbol)}</b></td>
+      <td>${fmt(i.ltp)}</td>
+      <td class="${cls(i.chg_pct)}">${pct(i.chg_pct)}</td>
+      <td>${(i.setup||'').split(',').filter(Boolean).map(t=>`<span class="tag">${esc(t.replace(/_/g,' '))}</span>`).join('')}</td>
+      <td>${i.score ?? '-'}</td>
+      <td>${fmt(i.rsi14,1)}</td>
+      <td>${fmt(i.volume_ratio,2)}x</td>
+      <td>${fmt(i.levels?.pivot)}</td>
+      <td class="down">${fmt(i.levels?.stop_hint)}</td>
+    </tr>`).join('');
+  el.innerHTML = `<table><thead><tr>
+      <th>Symbol</th><th>LTP</th><th>Chg</th><th>Setup</th><th>Score</th>
+      <th>RSI14</th><th>Vol</th><th>Pivot</th><th>Stop hint</th>
+    </tr></thead><tbody>${rows}</tbody></table>
+    <div class="tiny" style="margin-top:10px">${esc(w.data_note||'')}</div>`;
+}
+
+/* ---------- calculators ---------- */
+function calcSize(){
+  const cap = +document.getElementById('psCap').value || 0;
+  const riskPct = +document.getElementById('psRisk').value || 0;
+  const entry = +document.getElementById('psEntry').value || 0;
+  const stop = +document.getElementById('psStop').value || 0;
+  const target = +document.getElementById('psTarget').value || 0;
+  const lev = Math.max(1, +document.getElementById('psLev').value || 1);
+  const out = document.getElementById('psOut');
+
+  const riskPerShare = Math.abs(entry - stop);
+  const riskAmount = cap * riskPct / 100;
+
+  if(!entry || !stop || riskPerShare <= 0 || !riskAmount){
+    out.innerHTML = 'Entry, stop and a non-zero stop distance are required.';
+    return;
+  }
+  const byRisk = Math.floor(riskAmount / riskPerShare);
+  const byCapital = Math.floor((cap * lev) / entry);
+  const qty = Math.min(byRisk, byCapital);
+  const rr = target ? (Math.abs(target - entry) / riskPerShare) : null;
+  const risked = qty * riskPerShare;
+
+  out.innerHTML = `
+    <div class="kv"><span>Risk budget (${riskPct}% of capital)</span><b>Rs ${fmt(riskAmount,0)}</b></div>
+    <div class="kv"><span>Risk per share</span><b>Rs ${fmt(riskPerShare)}</b></div>
+    <div class="kv"><span>Qty by risk</span><b>${byRisk}</b></div>
+    <div class="kv"><span>Qty by capital${lev>1?' x'+lev:''}</span><b>${byCapital}</b></div>
+    <div class="kv"><span><b>Position size</b></span><b style="color:var(--green)">${qty} shares</b></div>
+    <div class="kv"><span>Capital used</span><b>Rs ${fmt(qty*entry,0)}</b></div>
+    <div class="kv"><span>Actual risk at stop</span><b class="down">Rs ${fmt(risked,0)}</b></div>
+    ${rr ? `<div class="kv"><span>R:R to target</span><b class="${rr>=2?'up':'amber'}">1 : ${rr.toFixed(2)}</b></div>
+            <div class="kv"><span>Reward if target hits</span><b class="up">Rs ${fmt(qty*Math.abs(target-entry),0)}</b></div>` : ''}
+    ${qty === 0 ? '<div class="tiny" style="color:var(--amber);margin-top:8px">Too small for this stop - widening capital or risking more is not the fix. Skip the trade.</div>' : ''}`;
+}
+
+function calcExpectancy(){
+  const win = (+document.getElementById('exWin').value || 0) / 100;
+  const winR = +document.getElementById('exWinR').value || 0;
+  const lossR = +document.getElementById('exLossR').value || 0;
+  const n = +document.getElementById('exN').value || 0;
+  const out = document.getElementById('exOut');
+
+  const exp = (win * winR) - ((1 - win) * lossR);
+  const verdict = exp > 0.2 ? ['Solid edge', 'var(--green)']
+                : exp > 0 ? ['Thin edge - costs may eat it', 'var(--amber)']
+                : ['Negative - this loses money over time', 'var(--red)'];
+  out.innerHTML = `
+    <div class="kv"><span>Expectancy per trade</span><b style="color:${verdict[1]}">${exp.toFixed(2)} R</b></div>
+    <div class="kv"><span>Per 100 trades</span><b>${(exp*100).toFixed(1)} R</b></div>
+    <div class="kv"><span>Expected monthly (${n} trades)</span><b>${(exp*n).toFixed(1)} R</b></div>
+    <div class="kv"><span>Verdict</span><b style="color:${verdict[1]}">${verdict[0]}</b></div>
+    <div class="tiny" style="margin-top:8px">Break-even win rate at this R:R is
+      ${((lossR/(winR+lossR))*100).toFixed(1)}%. Brokerage, STT and slippage are not included - subtract them from every win.</div>`;
+}
+
+/* ---------- checklist ---------- */
+const CHECKS = [
+  'Market context checked (nse-trader-market) - I know if this is risk-on or risk-off',
+  'Setup is one I have tested and can name in one sentence',
+  'Entry trigger is defined, not "it looks strong"',
+  'Stop is set from structure/ATR - not from how much I want to lose',
+  'Target gives at least 2R',
+  'Position size calculated from the stop distance (nse-trader-budget)',
+  'Risk is within my daily loss cap and trade count',
+  'No major event/results in the next 24 hours for this stock',
+  'Risk check passed (nse-trader-risk) before the order ticket'
+];
+
+function renderChecklist(){
+  const saved = JSON.parse(localStorage.getItem('nse-checklist') || '{}');
+  document.getElementById('checklist').innerHTML = CHECKS.map((c,i) => `
+    <label class="chk ${saved[i]?'done':''}" id="chk${i}">
+      <input type="checkbox" ${saved[i]?'checked':''} onchange="toggleChk(${i}, this.checked)" />
+      <span>${esc(c)}</span>
+    </label>`).join('');
+  updateChkCount();
+}
+function toggleChk(i, on){
+  const saved = JSON.parse(localStorage.getItem('nse-checklist') || '{}');
+  saved[i] = on; localStorage.setItem('nse-checklist', JSON.stringify(saved));
+  document.getElementById('chk'+i).classList.toggle('done', on);
+  updateChkCount();
+}
+function updateChkCount(){
+  const saved = JSON.parse(localStorage.getItem('nse-checklist') || '{}');
+  const done = CHECKS.filter((_,i)=>saved[i]).length;
+  document.getElementById('chkCount').innerHTML =
+    `${done}/${CHECKS.length} complete` +
+    (done === CHECKS.length ? ' - <span class="up">all clear, take the trade or pass on it</span>' : '');
+}
+function resetChecklist(){
+  localStorage.removeItem('nse-checklist'); renderChecklist();
+}
+
+/* ---------- journal ---------- */
+const jKey = 'nse-journal';
+const getTrades = () => JSON.parse(localStorage.getItem(jKey) || '[]');
+const setTrades = t => localStorage.setItem(jKey, JSON.stringify(t));
+
+function addTrade(){
+  const t = {
+    date: document.getElementById('jDate').value,
+    symbol: (document.getElementById('jSym').value || '').toUpperCase().trim(),
+    entry: +document.getElementById('jEntry').value || 0,
+    stop: +document.getElementById('jStop').value || 0,
+    exit: +document.getElementById('jExit').value || 0,
+    qty: +document.getElementById('jQty').value || 0
+  };
+  if(!t.symbol || !t.entry || !t.stop || !t.exit || !t.qty){
+    alert('Symbol, entry, stop, exit and qty are all required.'); return;
+  }
+  const arr = getTrades(); arr.unshift(t); setTrades(arr);
+  ['jSym','jEntry','jStop','jExit','jQty'].forEach(id => document.getElementById(id).value = '');
+  renderJournal();
+}
+
+function renderJournal(){
+  const trades = getTrades();
+  const stats = document.getElementById('jStats');
+  const list = document.getElementById('jList');
+
+  if(!trades.length){
+    stats.innerHTML = 'No trades logged yet. Log 30 trades and the stats below start telling you something real.';
+    list.innerHTML = ''; return;
+  }
+
+  let wins = 0, totalR = 0, grossP = 0, grossL = 0;
+  const rows = trades.map(t => {
+    const risk = Math.abs(t.entry - t.stop) * t.qty;
+    const pnl = (t.exit - t.entry) * t.qty;
+    const r = risk ? pnl / risk : 0;
+    if(pnl > 0){ wins++; grossP += pnl; } else { grossL += Math.abs(pnl); }
+    totalR += r;
+    return { ...t, risk, pnl, r };
+  });
+
+  const winRate = wins / trades.length * 100;
+  const avgR = totalR / trades.length;
+  const pf = grossL ? grossP / grossL : (grossP > 0 ? Infinity : 0);
+
+  stats.innerHTML = `
+    <div class="kv"><span>Trades logged</span><b>${trades.length}</b></div>
+    <div class="kv"><span>Win rate</span><b>${winRate.toFixed(1)}%</b></div>
+    <div class="kv"><span>Average R</span><b class="${avgR>0?'up':'down'}">${avgR.toFixed(2)} R</b></div>
+    <div class="kv"><span>Total R</span><b class="${totalR>0?'up':'down'}">${totalR.toFixed(2)} R</b></div>
+    <div class="kv"><span>Net P&amp;L</span><b class="${grossP-grossL>0?'up':'down'}">Rs ${fmt(grossP-grossL,0)}</b></div>
+    <div class="kv"><span>Profit factor</span><b>${pf===Infinity?'-':pf.toFixed(2)}</b></div>`;
+
+  list.innerHTML = `<table><thead><tr>
+      <th>Date</th><th>Symbol</th><th>Entry</th><th>Exit</th><th>Qty</th><th>P&amp;L</th><th>R</th>
+    </tr></thead><tbody>${rows.map(t => `<tr>
+      <td class="tiny">${esc(t.date||'-')}</td>
+      <td><b>${esc(t.symbol)}</b></td>
+      <td>${fmt(t.entry)}</td>
+      <td>${fmt(t.exit)}</td>
+      <td>${t.qty}</td>
+      <td class="${cls(t.pnl)}">${fmt(t.pnl,0)}</td>
+      <td class="${cls(t.r)}">${t.r.toFixed(2)}</td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+function exportCsv(){
+  const trades = getTrades();
+  if(!trades.length){ alert('Nothing to export.'); return; }
+  const head = 'date,symbol,entry,stop,exit,qty,pnl,r_multiple\n';
+  const body = trades.map(t => {
+    const risk = Math.abs(t.entry - t.stop) * t.qty;
+    const pnl = (t.exit - t.entry) * t.qty;
+    return [t.date, t.symbol, t.entry, t.stop, t.exit, t.qty, pnl.toFixed(0),
+            risk ? (pnl/risk).toFixed(2) : '0'].join(',');
+  }).join('\n');
+  const blob = new Blob([head + body], {type:'text/csv'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'nse-trade-journal.csv';
+  a.click();
+}
+
+/* ---------- init ---------- */
+['psCap','psRisk','psEntry','psStop','psTarget','psLev'].forEach(id =>
+  document.getElementById(id).addEventListener('input', calcSize));
+['exWin','exWinR','exLossR','exN'].forEach(id =>
+  document.getElementById(id).addEventListener('input', calcExpectancy));
+
+document.getElementById('jDate').value = new Date().toISOString().slice(0,10);
+renderChecklist(); calcSize(); calcExpectancy(); renderJournal(); load();
+</script>
+</body>
+</html>
