@@ -440,10 +440,14 @@ function renderLive(d){
   document.getElementById('liveStamp').textContent =
     (d.session || '').replace('_',' ') + ' · ' +
     (d.generated_ist || '').replace('T',' ').slice(0,16) + ' IST';
+  // Index levels and MCX metals read cleaner as whole numbers; FX and crude
+  // need their decimals to be meaningful.
+  const WHOLE = ['NIFTY 50', 'BANK NIFTY', 'SENSEX', 'NIFTY MIDCAP 50',
+                 'SMALLCAP 50', 'GOLD (MCX)', 'SILVER (MCX)'];
   document.getElementById('indexCards').innerHTML = q.length ? q.map(x => `
     <div>
       <div class="tiny">${esc(x.label)}</div>
-      <div class="big ${cls(x.change_pct)}">${x.unit||''}${fmt(x.close)}</div>
+      <div class="big ${cls(x.change_pct)}">${x.unit||''}${fmt(x.close, WHOLE.includes(x.label) ? 0 : 2)}</div>
       <div class="tiny ${cls(x.change_pct)}">${pct(x.change_pct)}</div>
       ${x.note ? `<div class="tiny" style="color:#5d6b7d">${esc(x.note)}</div>` : ''}
     </div>`).join('')
