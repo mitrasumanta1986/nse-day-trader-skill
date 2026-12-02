@@ -240,8 +240,10 @@ function renderOptions(){
       </div>
       <div class="kv"><span>Underlying / ATM</span><b>${fmt(i.underlying)} / ${fmt(i.atm_strike,0)}</b></div>
       <div class="kv"><span>Max pain</span><b class="amber">${fmt(i.max_pain,0)}</b></div>
-      <div class="kv"><span>Call OI wall (resistance)</span><b class="down">${fmt(i.max_call_oi_strike,0)}</b></div>
-      <div class="kv"><span>Put OI wall (support)</span><b class="up">${fmt(i.max_put_oi_strike,0)}</b></div>
+      ${i.call_writer ? `<div class="kv"><span>Max call writing (above spot = resistance)</span>
+        <b class="down">${fmt(i.call_writer.strike,0)} · ${fmt(i.call_writer.oi,0)} OI · ${i.call_writer.chg_oi>=0?'+':''}${fmt(i.call_writer.chg_oi,0)}</b></div>` : ''}
+      ${i.put_writer ? `<div class="kv"><span>Max put writing (below spot = support)</span>
+        <b class="up">${fmt(i.put_writer.strike,0)} · ${fmt(i.put_writer.oi,0)} OI · ${i.put_writer.chg_oi>=0?'+':''}${fmt(i.put_writer.chg_oi,0)}</b></div>` : ''}
       <div class="kv"><span>PCR (put OI / call OI)</span><b>${i.pcr_oi ?? '-'}</b></div>
       <div class="tiny" style="margin-top:6px">Top call OI:
         ${(i.top_call_oi||[]).slice(0,4).map(c=>`${fmt(c.strike,0)}`).join(' · ')}<br>

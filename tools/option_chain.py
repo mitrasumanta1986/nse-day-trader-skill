@@ -146,6 +146,15 @@ def build_chain(rows: list[dict], symbol: str, expiry: str) -> dict:
     if underlying and chain:
         atm = min(chain, key=lambda c: abs(c["strike"] - underlying))["strike"]
 
+    # Where writing is concentrated. Call writers sell strikes above spot and
+    # put writers sell strikes below it, so the biggest open interest on each
+    # side of the underlying is the best available proxy for the writer wall.
+    # OI above spot = resistance; OI below spot = support.
+    calls_above = [c for c in chain if c["call_oi"] and (not underlying or c["strike"] > underlying)]
+    puts_below = [c for c in chain if c["put_oi"] and (not underlying or c["strike"] < underlying)]
+    call_writer = max(calls_above, key=lambda c: c["call_oi"], default=None)
+    put_writer = max(puts_below, key=lambda c: c["put_oi"], default=None)
+
     return {
         "symbol": symbol,
         "expiry": expiry,
@@ -157,6 +166,10 @@ def build_chain(rows: list[dict], symbol: str, expiry: str) -> dict:
         "total_put_oi": total_put,
         "max_call_oi_strike": top_call[0]["strike"] if top_call else None,
         "max_put_oi_strike": top_put[0]["strike"] if top_put else None,
+        "call_writer": ({"strike": call_writer["strike"], "oi": call_writer["call_oi"],
+                         "chg_oi": call_writer["call_chg_oi"]} if call_writer else None),
+        "put_writer": ({"strike": put_writer["strike"], "oi": put_writer["put_oi"],
+                        "chg_oi": put_writer["put_chg_oi"]} if put_writer else None),
         "top_call_oi": [{"strike": c["strike"], "oi": c["call_oi"], "chg": c["call_chg_oi"]} for c in top_call],
         "top_put_oi": [{"strike": c["strike"], "oi": c["put_oi"], "chg": c["put_chg_oi"]} for c in top_put],
         "strikes": chain,
@@ -178,8 +191,10 @@ def to_markdown(payload: dict) -> str:
         lines += [f"## {idx['symbol']}  (expiry {idx['expiry']})", "",
                   f"- Underlying: **{idx['underlying']}**  |  ATM strike: **{idx['atm_strike']}**",
                   f"- **Max pain: {idx['max_pain']}**",
-                  f"- Largest call OI (resistance reference): **{idx['max_call_oi_strike']}**",
-                  f"- Largest put OI (support reference): **{idx['max_put_oi_strike']}**",
+                  f"- Most call writing above spot: **{(idx.get('call_writer') or {}).get('strike')}** "
+                  f"({(idx.get('call_writer') or {}).get('oi')} OI)",
+                  f"- Most put writing below spot: **{(idx.get('put_writer') or {}).get('strike')}** "
+                  f"({(idx.get('put_writer') or {}).get('oi')} OI)",
                   f"- PCR (put OI / call OI): **{idx['pcr_oi']}**", "",
                   "| Strike | Call OI | Chg | Put OI | Chg |", "|---:|---:|---:|---:|---:|"]
         rows = {c["strike"]: c for c in idx["strikes"]}
@@ -237,9 +252,11 @@ def main() -> None:
 
     print("INDEX OPTIONS  session:", payload["session"])
     for idx in payload["indices"]:
-        print(f"  {idx['symbol']:<10} expiry {idx['expiry']}  max pain {idx['max_pain']}  "
-              f"PCR {idx['pcr_oi']}  call OI wall {idx['max_call_oi_strike']}  "
-              f"put OI wall {idx['max_put_oi_strike']}")
+        cw, pw = idx.get("call_writer") or {}, idx.get("put_writer") or {}
+        print(f"  {idx['symbol']:<10} expiry {idx['expiry']}  spot {idx['underlying']}  "
+              f"max pain {idx['max_pain']}  PCR {idx['pcr_oi']}")
+        print(f"  {'':<10} call writing {cw.get('strike')} ({cw.get('oi')} OI)  |  "
+              f"put writing {pw.get('strike')} ({pw.get('oi')} OI)")
     print(f"  JSON    : {json_path}")
     print(f"  Markdown: {md_path}")
     for err in payload["errors"]:
