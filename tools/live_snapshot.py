@@ -37,9 +37,14 @@ INSTRUMENTS = [
     ("BRENT CRUDE", "BZ=F", "$"),
 ]
 
-# Used only to derive rupee metal rates; not shown directly.
-METAL_FEEDS = {"gold": "GC=F", "silver": "SI=F"}
-OUNCE_GRAMS = 31.1035
+# Moneycontrol publishes the MCX front-month quotes; MCX itself blocks scripts.
+MCX_URL = ("https://priceapi.moneycontrol.com/technicalCompanyData/commodity/"
+           "getMajorCommodities?deviceType=W&tabName=MCX")
+# MCX quote symbol -> (dashboard label, unit note)
+MCX_WANTED = {
+    "GOLD": ("GOLD (MCX)", "per 10 g"),
+    "SILVER": ("SILVER (MCX)", "per kg"),
+}
 
 
 def yahoo(symbol: str, interval: str, range_: str) -> list[tuple[int, float]]:
@@ -55,6 +60,40 @@ def yahoo(symbol: str, interval: str, range_: str) -> list[tuple[int, float]]:
     stamps = res.get("timestamp") or []
     closes = ((res.get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
     return [(t, c) for t, c in zip(stamps, closes) if c is not None]
+
+
+def mcx_quotes() -> tuple[list[dict], list[str]]:
+    """Front-month MCX gold and silver in rupees, via Moneycontrol's feed."""
+    req = urllib.request.Request(MCX_URL, headers={
+        "User-Agent": UA,
+        "Accept": "application/json",
+        "Referer": "https://www.moneycontrol.com/",
+    })
+    with urllib.request.urlopen(req, timeout=25) as resp:
+        payload = json.load(resp)
+
+    data = payload.get("data") or {}
+    rows, errors = [], []
+    for item in data.get("list") or []:
+        symbol = (item.get("symbol") or "").upper()
+        if symbol not in MCX_WANTED:
+            continue
+        label, unit_note = MCX_WANTED[symbol]
+        try:
+            price = float(item["lastPrice"])
+            chg = float(item.get("priceChangePercentage") or 0)
+        except (KeyError, TypeError, ValueError):
+            errors.append(f"MCX {symbol}: unparseable quote")
+            continue
+        rows.append({
+            "label": label,
+            "symbol": f"MCX:{symbol}",
+            "unit": "Rs ",
+            "close": round(price, 2),
+            "change_pct": round(chg, 2),
+            "note": f"{unit_note} - {item.get('expDate','')} contract".strip(),
+        })
+    return rows, errors
 
 
 def session_state(now: dt.datetime) -> str:
@@ -105,36 +144,15 @@ def main() -> None:
         except Exception as exc:
             errors.append(f"{label} ({symbol}): {exc}")
 
-    # MCX blocks scripted access (HTTP 403) and no free feed mirrors its
-    # contracts, so rupee metal rates are derived: COMEX $/oz x USD/INR,
-    # converted to the MCX quoting units (gold per 10 g, silver per kg).
-    # Actual MCX prints sit above this by the import duty and GST margin.
-    usd_px = {q["label"]: q["close"] for q in rows}
-    usdinr = usd_px.get("USD / INR")
-    if usdinr:
-        for metal, symbol in METAL_FEEDS.items():
-            try:
-                bars = yahoo(symbol, "1d", "1mo")
-                if len(bars) < 2:
-                    continue
-                usd = bars[-1][1]
-                chg = (usd / bars[-2][1] - 1) * 100 if bars[-2][1] else None
-                if metal == "gold":
-                    rows.append({
-                        "label": "GOLD (MCX-implied)", "symbol": symbol, "unit": "Rs ",
-                        "close": round(usd * usdinr * 10 / OUNCE_GRAMS),
-                        "change_pct": round(chg, 2) if chg is not None else None,
-                        "note": "per 10 g - implied, MCX prints higher by duty+GST",
-                    })
-                else:
-                    rows.append({
-                        "label": "SILVER (MCX-implied)", "symbol": symbol, "unit": "Rs ",
-                        "close": round(usd * usdinr * 1000 / OUNCE_GRAMS),
-                        "change_pct": round(chg, 2) if chg is not None else None,
-                        "note": "per kg - implied, MCX prints higher by duty+GST",
-                    })
-            except Exception as exc:
-                errors.append(f"{metal}: {exc}")
+    # Real MCX front-month contracts, from Moneycontrol.
+    try:
+        mcx_rows, mcx_errors = mcx_quotes()
+        rows.extend(mcx_rows)
+        errors.extend(mcx_errors)
+        if not mcx_rows:
+            errors.append("MCX: no gold/silver rows in the Moneycontrol feed")
+    except Exception as exc:
+        errors.append(f"MCX: {exc}")
 
     payload = {
         "generated_ist": now.isoformat(timespec="seconds"),
