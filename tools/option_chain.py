@@ -158,8 +158,8 @@ def build_chain(rows: list[dict], symbol: str, expiry: str) -> dict:
     # Ranked levels: highest call OI above spot reads as resistance, highest
     # put OI below spot reads as support. Three deep so you can see whether the
     # biggest level stands alone or sits in a cluster.
-    resistance = sorted(calls_above, key=lambda c: c["call_oi"], reverse=True)[:3]
-    support = sorted(puts_below, key=lambda c: c["put_oi"], reverse=True)[:3]
+    resistance = sorted(calls_above, key=lambda c: c["call_oi"], reverse=True)[:1]
+    support = sorted(puts_below, key=lambda c: c["put_oi"], reverse=True)[:1]
 
     return {
         "symbol": symbol,
