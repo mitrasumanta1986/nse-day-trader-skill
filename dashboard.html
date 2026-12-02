@@ -191,6 +191,14 @@ const fmt = (n, d=2) => (n===null||n===undefined||isNaN(n)) ? '-' :
 const pct = n => (n===null||n===undefined||isNaN(n)) ? '-' : (n>0?'+':'') + Number(n).toFixed(2) + '%';
 const cls = n => n>0 ? 'up' : n<0 ? 'down' : '';
 const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+// Indian short form for contract counts: 1,18,07,835 -> 1.18 Cr
+const oiShort = n => {
+  const v = Math.abs(n || 0);
+  const sign = (n || 0) < 0 ? '-' : '';
+  if (v >= 1e7) return sign + (v / 1e7).toFixed(2) + ' Cr';
+  if (v >= 1e5) return sign + (v / 1e5).toFixed(1) + ' L';
+  return sign + Math.round(v).toLocaleString('en-IN');
+};
 
 async function fetchJson(path){
   const res = await fetch(path + '?t=' + Date.now(), {cache:'no-store'});
@@ -240,10 +248,20 @@ function renderOptions(){
       </div>
       <div class="kv"><span>Underlying / ATM</span><b>${fmt(i.underlying)} / ${fmt(i.atm_strike,0)}</b></div>
       <div class="kv"><span>Max pain</span><b class="amber">${fmt(i.max_pain,0)}</b></div>
-      ${i.call_writer ? `<div class="kv"><span>Max call writing (above spot = resistance)</span>
-        <b class="down">${fmt(i.call_writer.strike,0)} · ${fmt(i.call_writer.oi,0)} OI · ${i.call_writer.chg_oi>=0?'+':''}${fmt(i.call_writer.chg_oi,0)}</b></div>` : ''}
-      ${i.put_writer ? `<div class="kv"><span>Max put writing (below spot = support)</span>
-        <b class="up">${fmt(i.put_writer.strike,0)} · ${fmt(i.put_writer.oi,0)} OI · ${i.put_writer.chg_oi>=0?'+':''}${fmt(i.put_writer.chg_oi,0)}</b></div>` : ''}
+      ${(i.resistance && i.resistance.length) ? `<div style="margin-top:10px">
+        <div class="tiny" style="color:var(--red)">RESISTANCE - highest call OI above spot</div>
+        ${i.resistance.map((r,n) => `<div class="kv">
+          <span>${n===0?'<b>':''}${fmt(r.strike,0)}${n===0?'</b>':''} <span style="color:#5d6b7d">${n===0?'writer wall':'next'}</span></span>
+          <b class="down">${oiShort(r.oi)} <span style="color:#5d6b7d">(${r.chg_oi>=0?'+':''}${oiShort(r.chg_oi)})</span></b>
+        </div>`).join('')}
+      </div>` : ''}
+      ${(i.support && i.support.length) ? `<div style="margin-top:10px">
+        <div class="tiny" style="color:var(--green)">SUPPORT - highest put OI below spot</div>
+        ${i.support.map((r,n) => `<div class="kv">
+          <span>${n===0?'<b>':''}${fmt(r.strike,0)}${n===0?'</b>':''} <span style="color:#5d6b7d">${n===0?'writer wall':'next'}</span></span>
+          <b class="up">${oiShort(r.oi)} <span style="color:#5d6b7d">(${r.chg_oi>=0?'+':''}${oiShort(r.chg_oi)})</span></b>
+        </div>`).join('')}
+      </div>` : ''}
       <div class="kv"><span>PCR (put OI / call OI)</span><b>${i.pcr_oi ?? '-'}</b></div>
       <div class="tiny" style="margin-top:6px">Top call OI:
         ${(i.top_call_oi||[]).slice(0,4).map(c=>`${fmt(c.strike,0)}`).join(' · ')}<br>

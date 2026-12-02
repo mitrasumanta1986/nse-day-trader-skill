@@ -155,6 +155,12 @@ def build_chain(rows: list[dict], symbol: str, expiry: str) -> dict:
     call_writer = max(calls_above, key=lambda c: c["call_oi"], default=None)
     put_writer = max(puts_below, key=lambda c: c["put_oi"], default=None)
 
+    # Ranked levels: highest call OI above spot reads as resistance, highest
+    # put OI below spot reads as support. Three deep so you can see whether the
+    # biggest level stands alone or sits in a cluster.
+    resistance = sorted(calls_above, key=lambda c: c["call_oi"], reverse=True)[:3]
+    support = sorted(puts_below, key=lambda c: c["put_oi"], reverse=True)[:3]
+
     return {
         "symbol": symbol,
         "expiry": expiry,
@@ -170,6 +176,10 @@ def build_chain(rows: list[dict], symbol: str, expiry: str) -> dict:
                          "chg_oi": call_writer["call_chg_oi"]} if call_writer else None),
         "put_writer": ({"strike": put_writer["strike"], "oi": put_writer["put_oi"],
                         "chg_oi": put_writer["put_chg_oi"]} if put_writer else None),
+        "resistance": [{"strike": c["strike"], "oi": c["call_oi"], "chg_oi": c["call_chg_oi"]}
+                       for c in resistance],
+        "support": [{"strike": c["strike"], "oi": c["put_oi"], "chg_oi": c["put_chg_oi"]}
+                    for c in support],
         "top_call_oi": [{"strike": c["strike"], "oi": c["call_oi"], "chg": c["call_chg_oi"]} for c in top_call],
         "top_put_oi": [{"strike": c["strike"], "oi": c["put_oi"], "chg": c["put_chg_oi"]} for c in top_put],
         "strikes": chain,
