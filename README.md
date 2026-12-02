@@ -1,27 +1,58 @@
 # NSE Day Trader - Skill Pack + Dashboard
 
-A broker-neutral **Indian market (NSE)** day-trading toolkit for AI coding agents, plus a local
-dashboard for market context, position sizing and trade journalling.
+A broker-neutral **Indian market (NSE)** day-trading toolkit for AI coding agents, plus a live
+dashboard covering market context, institutional flows, index options and F&O stock setups.
 
 Everything here **analyses and plans**. Nothing places an order, connects to a broker, or gives
 buy/sell advice. NSE data can be delayed — confirm prices with your broker.
 
 ---
 
-## Quick start
+## Live dashboard
+
+The dashboard is published by GitHub Actions and refreshed automatically on NSE trading days:
+
+- **16:15 IST** — after market close
+- **08:45 IST** — before market open
+
+It runs the market report, Nifty 100 scan, FII/DII cash + F&O, index option analytics, the F&O
+long/short scan and the watchlist news monitor, then redeploys the site.
+
+Pages: dashboard (`index.html`) · news (`news.html`)
+
+---
+
+## Quick start (local)
 
 **Windows**
 
 | Double-click | What it does |
 |---|---|
-| `START-NSE-Trader.bat` | Menu: market overview, stock scanner, open reports |
-| `OPEN-DASHBOARD.bat` | Starts a local server and opens the dashboard in your browser |
+| `START-NSE-Trader.bat` | Menu: market overview, scanner, FII/DII, options, F&O long/short, news, open reports |
+| `OPEN-DASHBOARD.bat` | Serves the dashboard locally and opens it in your browser |
 
 Requires **Python 3.9+** on PATH (`python --version`).
 
 **Any machine / agent**: the skills live in `.agents/skills/`. Point your agent at that folder, then
 ask in plain language — e.g. *"analyse the Indian market today"*, *"scan Nifty 100 for setups"*,
 *"where should my stop be on this trade"*.
+
+---
+
+## What the dashboard shows
+
+- **Market health** — 0–100 score with per-component breakdown, session type and data confidence
+- **Indices** — NIFTY 50, BANK NIFTY, India VIX with trend and moving-average position
+- **Breadth** — advances/declines, % above 20DMA and 50DMA, coverage
+- **Sector rotation** — up/down sector count, average move, leaders
+- **Watchlist** — latest Nifty 100 scan: setup, score, RSI, volume ratio, pivot and stop hint
+- **Index options** — max pain, largest call/put OI walls, PCR, top OI strikes (NIFTY, BANKNIFTY)
+- **FII / DII** — cash net flows plus F&O open interest: index futures net and long %, index options,
+  stock futures, for FII and DII
+- **F&O stocks** — long *and* short setups across the F&O universe, never the same stock on both sides
+
+`news.html` lists official NSE filings and public headlines for the current watchlist, filterable by
+ticker, tag or text.
 
 ---
 
@@ -55,21 +86,28 @@ the workflow — it is not meant to be worked around.
 
 ---
 
-## The dashboard
+## Extra tools in `tools/`
 
-`dashboard.html` reads the JSON the skills write and shows:
+The pack covers cash-market flows only, so these extend it. All read official NSE data, need no
+API key, and write JSON + Markdown into `reports/`.
 
-- market-health score with a component breakdown
-- NIFTY 50 / BANK NIFTY / India VIX, breadth, sector rotation, FII & DII cash flow
-- the latest scan watchlist with setups, score, pivot and stop hints
-- **position size calculator** — sizes from your stop, not from conviction
-- **expectancy calculator** — is your win rate × R actually positive?
-- **pre-trade checklist** — the same gate the skills enforce, as a habit
-- **trade journal** — logs R multiples, win rate, profit factor; exports CSV
+| Script | What it produces |
+|---|---|
+| `fii_all.py` | FII/DII **cash** net flows plus **F&O** participant-wise open interest and traded volume (index/stock futures and options) |
+| `option_chain.py` | Index option chain rebuilt from the daily F&O bhavcopy: **max pain**, largest call/put OI strikes, PCR, top OI strikes |
+| `fno_scanner.py` | Long **and** short daily setups across the current F&O universe, using the same indicator logic as the Nifty 100 scanner, mirrored for shorts |
+| `watchlist_tickers.py` | Prints the news ticker list derived from the latest scan/F&O output |
 
-Reports are written to `reports/` and are not committed (see `.gitignore`).
+```bash
+python tools/fii_all.py          # -> reports/fii
+python tools/option_chain.py     # -> reports/options
+python tools/fno_scanner.py      # -> reports/fno
+```
 
-Run the market report once first, otherwise the dashboard shows a "no data yet" banner.
+Notes on sources: `fii_all.py` and `option_chain.py` use NSE's archives (participant-wise files and
+the F&O bhavcopy) because NSE's live option-chain API blocks scripted access. F&O figures are
+**contract counts**, not rupee values, and open interest shows positions rather than direction — a
+large short book can be a hedge. Max pain is a mechanical calculation, not a forecast.
 
 ---
 

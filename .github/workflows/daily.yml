@@ -1,0 +1,76 @@
+name: Daily market refresh
+
+on:
+  schedule:
+    # 16:15 IST (after NSE close) and 08:45 IST (before open), Mon-Fri
+    - cron: "45 10 * * 1-5"
+    - cron: "15 3 * * 1-5"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Market overview
+        continue-on-error: true
+        run: python .agents/skills/nse-trader-market/scripts/market.py --universe nifty100 --out reports/market
+
+      - name: Nifty 100 scan
+        continue-on-error: true
+        run: python .agents/skills/nse-trader-scanner/scripts/scan.py --mode daily --universe nifty100 --top 15 --out reports/scan
+
+      - name: FII / DII cash and F&O
+        continue-on-error: true
+        run: python tools/fii_all.py --out reports/fii
+
+      - name: Index options (max pain, OI)
+        continue-on-error: true
+        run: python tools/option_chain.py --out reports/options
+
+      - name: F&O long and short scan
+        continue-on-error: true
+        run: python tools/fno_scanner.py --top 10 --out reports/fno
+
+      - name: Watchlist news
+        continue-on-error: true
+        run: |
+          TICKERS=$(python tools/watchlist_tickers.py)
+          echo "tickers: $TICKERS"
+          python .agents/skills/nse-trader-news/scripts/news.py --tickers "$TICKERS" --hours 72 --out reports/news
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site
+          cp dashboard.html _site/index.html
+          cp news.html _site/news.html
+          if [ -d reports ]; then cp -r reports _site/reports; fi
+          ls -R _site | head -40
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

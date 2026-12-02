@@ -30,6 +30,11 @@ echo    [3]  START  - Scan for setups          (Nifty 100, top 10)
 echo    [4]  START  - Scan for setups          (full NSE equity, slow)
 echo    [5]  OPEN   - Latest report
 echo.
+echo    [6]  FII / DII  - cash + F&O (index & stock futures/options)
+echo    [7]  OPTIONS    - max pain, max OI, PCR (NIFTY, BANKNIFTY)
+echo    [8]  F&O STOCKS - long AND short setups
+echo    [9]  NEWS       - filings + headlines for the watchlist
+echo.
 echo    [0]  Exit
 echo.
 set "CH="
@@ -39,6 +44,10 @@ if "%CH%"=="2" goto MKT_FULL
 if "%CH%"=="3" goto SCAN_100
 if "%CH%"=="4" goto SCAN_ALL
 if "%CH%"=="5" goto OPEN_REPORT
+if "%CH%"=="6" goto FII
+if "%CH%"=="7" goto OPTIONS
+if "%CH%"=="8" goto FNO
+if "%CH%"=="9" goto NEWS
 if "%CH%"=="0" goto END
 goto MENU
 
@@ -89,6 +98,66 @@ echo.
 %PY% "%SK%\nse-trader-scanner\scripts\scan.py" --mode daily --universe eq --min-price 50 --min-turnover 5 --top 20 --out "%OUT%\scan"
 echo.
 echo  Report written to: %OUT%\scan
+echo.
+pause
+goto MENU
+
+:FII
+cls
+echo.
+echo  [ START ] FII / DII - cash market plus equity derivatives
+echo.
+%PY% "%ROOT%tools\fii_all.py" --out "%OUT%\fii"
+echo.
+%PY% "%ROOT%tools\option_chain.py" --out "%OUT%\options"
+echo.
+%PY% "%ROOT%tools\fno_scanner.py" --top 10 --out "%OUT%\fno"
+echo.
+echo  Saved under: %OUT%
+echo.
+pause
+goto MENU
+
+:OPTIONS
+cls
+echo.
+echo  [ START ] Index options - max pain, max OI walls, PCR
+echo.
+%PY% "%ROOT%tools\option_chain.py" --out "%OUT%\options"
+echo.
+%PY% "%ROOT%tools\fii_all.py" --out "%OUT%\fii"
+echo.
+%PY% "%ROOT%tools\fno_scanner.py" --top 10 --out "%OUT%\fno"
+echo.
+echo  Saved under: %OUT%
+echo.
+pause
+goto MENU
+
+:FNO
+cls
+echo.
+echo  [ START ] F&O stocks - long and short setups
+echo  Scans every F&O-eligible stock. A few minutes.
+echo.
+%PY% "%ROOT%tools\fno_scanner.py" --top 10 --out "%OUT%\fno"
+echo.
+echo  Saved under: %OUT%\fno
+echo.
+pause
+goto MENU
+
+:NEWS
+cls
+echo.
+echo  [ START ] News for the current watchlist
+set "TK=RELIANCE,TCS,HDFCBANK,ICICIBANK,INFY"
+if exist "%OUT%\scan\watchlist.json" for /f "delims=" %%T in ('%PY% "%ROOT%tools\watchlist_tickers.py"') do set "TK=%%T"
+echo  Tickers: %TK%
+echo.
+%PY% "%SK%\nse-trader-news\scripts\news.py" --tickers "%TK%" --hours 48 --out "%OUT%\news"
+echo.
+echo  Saved under: %OUT%\news
 echo.
 pause
 goto MENU

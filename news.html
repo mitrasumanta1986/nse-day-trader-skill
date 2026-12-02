@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>NSE Day Trader - News</title>
+<style>
+  :root{
+    --bg:#0b0f14; --panel:#131a22; --line:#22303f; --txt:#e6edf3;
+    --dim:#8b9bb0; --green:#2fbf71; --red:#e5484d; --amber:#e5a50a; --blue:#4a9eff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);
+       font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 22px;
+         background:var(--panel);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+  header h1{font-size:16px;margin:0;letter-spacing:.5px;font-weight:600}
+  header h1 span{color:var(--green)}
+  .pill{font-size:11px;padding:3px 9px;border-radius:999px;background:#182230;
+        border:1px solid var(--line);color:var(--dim)}
+  .spacer{flex:1}
+  main{max-width:960px;margin:0 auto;padding:22px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
+  input,select{font-family:inherit;font-size:13px;background:#0e151c;border:1px solid var(--line);
+               color:var(--txt);padding:8px 10px;border-radius:8px;outline:none}
+  input{flex:1;min-width:180px}
+  .item{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+        padding:14px 16px;margin-bottom:10px}
+  .item h3{margin:0 0 6px;font-size:14px;font-weight:600;line-height:1.45}
+  .item a{color:var(--txt);text-decoration:none}
+  .item a:hover{color:var(--blue)}
+  .meta{font-size:11.5px;color:var(--dim);display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .tag{font-size:10.5px;padding:2px 7px;border-radius:5px;background:#1e2b3a;
+       color:#9dc0e0;border:1px solid #2a3b4d}
+  .sym{font-weight:700;color:var(--green);font-size:12px;letter-spacing:.4px}
+  .summary{font-size:12.5px;color:var(--dim);margin-top:6px}
+  .empty{color:var(--dim);padding:30px 0;text-align:center}
+  .warn{background:#2a2010;border:1px solid #4d3c14;color:#e3c483;padding:10px 14px;
+        border-radius:8px;font-size:12.5px;margin-bottom:16px}
+  footer{color:#5d6b7d;font-size:11.5px;padding:26px 22px 40px;text-align:center;line-height:1.9}
+  a.back{color:var(--blue);font-size:12.5px;text-decoration:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>NSE DAY TRADER <span>NEWS</span></h1>
+  <span class="pill" id="count">-</span>
+  <div class="spacer"></div>
+  <a class="back" href="index.html">&larr; Dashboard</a>
+</header>
+
+<main>
+  <div id="banner" class="warn" style="display:none"></div>
+  <div class="toolbar">
+    <input id="q" placeholder="Filter by symbol, headline or tag ..." />
+    <select id="tickerSel"><option value="">All tickers</option></select>
+    <select id="tagSel"><option value="">All tags</option></select>
+  </div>
+  <div id="list"></div>
+</main>
+
+<footer>
+  Items are official NSE filings and public news headlines for your watchlist.
+  Headlines can be wrong or stale &mdash; open the source before acting.
+</footer>
+
+<script>
+let DATA = null;
+const esc = s => String(s??'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function load(){
+  try{
+    const res = await fetch('reports/news/news.json?t=' + Date.now(), {cache:'no-store'});
+    if(!res.ok) throw new Error(res.status);
+    DATA = await res.json();
+  }catch(e){
+    document.getElementById('banner').style.display = 'block';
+    document.getElementById('banner').innerHTML =
+      '<b>No news yet.</b> Run <code>python .agents/skills/nse-trader-news/scripts/news.py --tickers RELIANCE,TCS --out reports/news</code>, then reload. ' +
+      'Opened from disk? Use <code>OPEN-DASHBOARD.bat</code> so the browser can read the files.';
+    document.getElementById('list').innerHTML = '<div class="empty">Nothing to show.</div>';
+    return;
+  }
+
+  const items = DATA.items || [];
+  document.getElementById('count').textContent = items.length + ' items';
+
+  const tickers = [...new Set(items.map(i => i.ticker).filter(Boolean))].sort();
+  const tags = [...new Set(items.flatMap(i => i.tags || []))].sort();
+  const ts = document.getElementById('tickerSel'), gs = document.getElementById('tagSel');
+  tickers.forEach(t => ts.insertAdjacentHTML('beforeend', `<option>${esc(t)}</option>`));
+  tags.forEach(t => gs.insertAdjacentHTML('beforeend', `<option>${esc(t)}</option>`));
+
+  ['q','tickerSel','tagSel'].forEach(id => document.getElementById(id).addEventListener('input', render));
+  render();
+}
+
+function render(){
+  const items = DATA.items || [];
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const tk = document.getElementById('tickerSel').value;
+  const tg = document.getElementById('tagSel').value;
+
+  const filtered = items.filter(i => {
+    if(tk && i.ticker !== tk) return false;
+    if(tg && !(i.tags||[]).includes(tg)) return false;
+    if(q){
+      const hay = [i.ticker, i.title, i.summary, (i.tags||[]).join(' ')].join(' ').toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  const list = document.getElementById('list');
+  if(!filtered.length){
+    list.innerHTML = '<div class="empty">No items match this filter.</div>';
+    return;
+  }
+
+  list.innerHTML = filtered.map(i => `
+    <div class="item">
+      <h3><a href="${esc(i.url)}" target="_blank" rel="noreferrer">${esc(i.title)}</a></h3>
+      <div class="meta">
+        <span class="sym">${esc(i.ticker)}</span>
+        <span>${esc((i.ts_ist||'').replace('T',' ').slice(0,16))} IST</span>
+        <span>${esc(i.source||'')}</span>
+        ${(i.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}
+      </div>
+      ${i.summary ? `<div class="summary">${esc(i.summary)}</div>` : ''}
+    </div>`).join('');
+}
+
+load();
+</script>
+</body>
+</html>

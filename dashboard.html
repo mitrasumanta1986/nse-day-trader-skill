@@ -105,6 +105,7 @@
   <span class="pill" id="sessionPill">loading</span>
   <span class="pill" id="asOfPill">-</span>
   <div class="spacer"></div>
+  <a href="news.html" style="color:var(--blue);font-size:12.5px;text-decoration:none">News &rarr;</a>
   <span class="tiny" id="stamp">-</span>
 </header>
 
@@ -159,101 +160,20 @@
 
   <div class="grid g2" style="margin-bottom:16px">
     <section class="card">
-      <h2>Position size calculator</h2>
-      <div class="row">
-        <div><label class="f">Capital (Rs)</label><input id="psCap" type="number" value="100000" /></div>
-        <div><label class="f">Risk per trade (%)</label><input id="psRisk" type="number" value="1" step="0.25" /></div>
-      </div>
-      <div class="row">
-        <div><label class="f">Entry price</label><input id="psEntry" type="number" value="100" /></div>
-        <div><label class="f">Stop price</label><input id="psStop" type="number" value="98" /></div>
-      </div>
-      <div class="row">
-        <div><label class="f">Target price (optional)</label><input id="psTarget" type="number" placeholder="for R:R" /></div>
-        <div><label class="f">Leverage / margin x</label><input id="psLev" type="number" value="1" step="0.5" /></div>
-      </div>
-      <div class="out" id="psOut">Enter values to size the trade.</div>
+      <h2>Index options - max pain &amp; OI</h2>
+      <div id="options"></div>
     </section>
-
     <section class="card">
-      <h2>Expectancy - is your edge real?</h2>
-      <div class="row">
-        <div><label class="f">Win rate (%)</label><input id="exWin" type="number" value="45" /></div>
-        <div><label class="f">Avg win (R)</label><input id="exWinR" type="number" value="1.8" step="0.1" /></div>
-      </div>
-      <div class="row">
-        <div><label class="f">Avg loss (R)</label><input id="exLossR" type="number" value="1" step="0.1" /></div>
-        <div><label class="f">Trades per month</label><input id="exN" type="number" value="20" /></div>
-      </div>
-      <div class="out" id="exOut"></div>
+      <h2>FII / DII - cash &amp; F&amp;O</h2>
+      <div id="fiiAll"></div>
     </section>
   </div>
 
-  <div class="grid g2" style="margin-bottom:16px">
-    <section class="card">
-      <h2>Pre-trade checklist</h2>
-      <div id="checklist"></div>
-      <div class="tiny" style="margin-top:10px" id="chkCount"></div>
-      <button class="ghost" style="margin-top:12px" onclick="resetChecklist()">Reset</button>
-    </section>
-
-    <section class="card">
-      <h2>Trade journal</h2>
-      <div class="row">
-        <div><label class="f">Date</label><input id="jDate" type="date" /></div>
-        <div><label class="f">Symbol</label><input id="jSym" placeholder="RELIANCE" /></div>
-      </div>
-      <div class="row">
-        <div><label class="f">Entry</label><input id="jEntry" type="number" /></div>
-        <div><label class="f">Stop</label><input id="jStop" type="number" /></div>
-      </div>
-      <div class="row">
-        <div><label class="f">Exit</label><input id="jExit" type="number" /></div>
-        <div><label class="f">Qty</label><input id="jQty" type="number" /></div>
-      </div>
-      <div style="display:flex; gap:10px">
-        <button onclick="addTrade()">Add trade</button>
-        <button class="ghost" onclick="exportCsv()">Export CSV</button>
-      </div>
-      <div id="jStats" class="out" style="margin-top:14px"></div>
-      <div id="jList" style="margin-top:8px"></div>
-    </section>
-  </div>
-
-  <section class="card">
-    <h2>How to actually get better</h2>
-    <div class="grid g3">
-      <div>
-        <b style="font-size:13px">1. Fixed risk, not fixed size</b>
-        <p class="tiny" style="margin:6px 0 0">Risk a constant small % of capital per trade (0.5-1%). Your edge only compounds when a losing streak cannot remove you. Size from the stop, never from conviction.</p>
-      </div>
-      <div>
-        <b style="font-size:13px">2. Log every trade</b>
-        <p class="tiny" style="margin:6px 0 0">Record entry, stop, exit and the reason. After 30 trades your journal tells you which setup actually pays. Without it you are guessing at your own results.</p>
-      </div>
-      <div>
-        <b style="font-size:13px">3. Judge R, not rupees</b>
-        <p class="tiny" style="margin:6px 0 0">A 1R win is the same trade on a Rs 10,000 account and a Rs 10 lakh account. Track R multiples so progress is comparable as capital changes.</p>
-      </div>
-      <div>
-        <b style="font-size:13px">4. Set the stop first</b>
-        <p class="tiny" style="margin:6px 0 0">Stop and target are decided before the order. A stop you move is not a stop. The nse-trader-exit skill exists so this decision happens before emotion arrives.</p>
-      </div>
-      <div>
-        <b style="font-size:13px">5. One setup at a time</b>
-        <p class="tiny" style="margin:6px 0 0">Pick the breakout, the pullback or the range - not all three. Mastery is depth in one pattern, not breadth across six.</p>
-      </div>
-      <div>
-        <b style="font-size:13px">6. Survive the flat months</b>
-        <p class="tiny" style="margin:6px 0 0">Expect losing months. Track drawdown as carefully as returns; a strategy you abandon in month two never gets to prove itself.</p>
-      </div>
-    </div>
-    <p class="tiny" style="margin-top:16px">
-      Learn the mechanics: <a href="https://www.nseindia.com/learn" target="_blank" rel="noreferrer" style="color:var(--blue)">NSE Academy</a> ·
-      <a href="https://investor.sebi.gov.in/" target="_blank" rel="noreferrer" style="color:var(--blue)">SEBI investor education</a>.
-      Paper trade first: the skills here produce a plan, not a fill.
-    </p>
+  <section class="card" style="margin-bottom:16px">
+    <h2>F&amp;O stocks - long and short setups</h2>
+    <div id="fno"></div>
   </section>
+
 </main>
 
 <footer>
@@ -262,7 +182,7 @@
 </footer>
 
 <script>
-const S = { market:null, scan:null };
+const S = { market:null, scan:null, fii:null, options:null, fno:null };
 
 /* ---------- helpers ---------- */
 const fmt = (n, d=2) => (n===null||n===undefined||isNaN(n)) ? '-' :
@@ -289,6 +209,9 @@ async function load(){
   catch(e){ missing.push('market'); }
   try { S.scan = await fetchJson('reports/scan/watchlist.json'); }
   catch(e){ missing.push('scan'); }
+  try { S.fii = await fetchJson('reports/fii/fii.json'); } catch(e){}
+  try { S.options = await fetchJson('reports/options/options.json'); } catch(e){}
+  try { S.fno = await fetchJson('reports/fno/watchlist.json'); } catch(e){}
 
   if(missing.length){
     banner('<b>No report data yet.</b> Run <code>START-NSE-Trader.bat</code> and pick option [1] or [3], then reload this page. ' +
@@ -296,6 +219,93 @@ async function load(){
   }
   renderMarket();
   renderScan();
+  renderOptions();
+  renderFii();
+  renderFno();
+}
+
+/* ---------- options ---------- */
+function renderOptions(){
+  const o = S.options;
+  const el = document.getElementById('options');
+  if(!o || !o.indices || !o.indices.length){
+    el.innerHTML = '<div class="empty">No option data. Run <code>python tools/option_chain.py</code>.</div>';
+    return;
+  }
+  el.innerHTML = o.indices.map(i => `
+    <div style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline">
+        <b>${esc(i.symbol)}</b><span class="tiny">expiry ${esc(i.expiry)}</span>
+      </div>
+      <div class="kv"><span>Underlying / ATM</span><b>${fmt(i.underlying)} / ${fmt(i.atm_strike,0)}</b></div>
+      <div class="kv"><span>Max pain</span><b class="amber">${fmt(i.max_pain,0)}</b></div>
+      <div class="kv"><span>Call OI wall (resistance)</span><b class="down">${fmt(i.max_call_oi_strike,0)}</b></div>
+      <div class="kv"><span>Put OI wall (support)</span><b class="up">${fmt(i.max_put_oi_strike,0)}</b></div>
+      <div class="kv"><span>PCR (put OI / call OI)</span><b>${i.pcr_oi ?? '-'}</b></div>
+      <div class="tiny" style="margin-top:6px">Top call OI:
+        ${(i.top_call_oi||[]).slice(0,4).map(c=>`${fmt(c.strike,0)}`).join(' · ')}<br>
+        Top put OI: ${(i.top_put_oi||[]).slice(0,4).map(c=>`${fmt(c.strike,0)}`).join(' · ')}</div>
+    </div>`).join('') +
+    `<div class="tiny">Open interest is positions, not direction. Max pain is mechanical, not a forecast.</div>`;
+}
+
+/* ---------- fii cash + fno ---------- */
+function renderFii(){
+  const f = S.fii;
+  const el = document.getElementById('fiiAll');
+  if(!f){ el.innerHTML = '<div class="empty">No FII/DII data. Run <code>python tools/fii_all.py</code>.</div>'; return; }
+
+  const cash = (f.cash||[]).filter(r => r && r.category);
+  const fiiRow = cash.find(r => (r.category||'').toUpperCase().startsWith('FII')) || {};
+  const diiRow = cash.find(r => (r.category||'').toUpperCase().startsWith('DII')) || {};
+  const d = (f.fno && f.fno.derived) || {};
+  const fiiD = d.FII || {};
+  const diiD = d.DII || {};
+
+  const parts = [];
+  parts.push(`<div class="tiny" style="margin-bottom:6px">Cash market - session ${esc(fiiRow.data_date || '-')}</div>`);
+  parts.push(`<div class="kv"><span>FII cash net</span><b class="${cls(fiiRow.net_cr)}">Rs ${fmt(fiiRow.net_cr,0)} Cr</b></div>`);
+  parts.push(`<div class="kv"><span>DII cash net</span><b class="${cls(diiRow.net_cr)}">Rs ${fmt(diiRow.net_cr,0)} Cr</b></div>`);
+
+  if(f.fno && f.fno.oi_date){
+    parts.push(`<div class="tiny" style="margin:12px 0 6px">Equity derivatives - open interest, session ${esc(f.fno.oi_date)}</div>`);
+    parts.push(`<div class="kv"><span>FII index futures net</span><b class="${cls(fiiD.index_fut_net)}">${fmt(fiiD.index_fut_net,0)} contracts</b></div>`);
+    parts.push(`<div class="kv"><span>FII index futures long %</span><b>${fiiD.index_fut_long_pct ?? '-' }%</b></div>`);
+    parts.push(`<div class="kv"><span>FII index options net</span><b class="${cls(fiiD.index_opt_net)}">${fmt(fiiD.index_opt_net,0)} contracts</b></div>`);
+    parts.push(`<div class="kv"><span>FII stock futures net</span><b class="${cls(fiiD.stock_fut_net)}">${fmt(fiiD.stock_fut_net,0)} contracts</b></div>`);
+    parts.push(`<div class="kv"><span>DII index futures net</span><b class="${cls(diiD.index_fut_net)}">${fmt(diiD.index_fut_net,0)} contracts</b></div>`);
+    parts.push(`<div class="kv"><span>DII stock futures net</span><b class="${cls(diiD.stock_fut_net)}">${fmt(diiD.stock_fut_net,0)} contracts</b></div>`);
+  }
+  if(f.errors && f.errors.length)
+    parts.push(`<div class="tiny" style="color:var(--amber);margin-top:8px">${esc(f.errors.join('; '))}</div>`);
+  parts.push('<div class="tiny" style="margin-top:8px">F&amp;O figures are contract counts from NSE archives, not rupee values. A big short book can be a hedge.</div>');
+  el.innerHTML = parts.join('');
+}
+
+/* ---------- fno long/short ---------- */
+function renderFno(){
+  const w = S.fno;
+  const el = document.getElementById('fno');
+  if(!w){ el.innerHTML = '<div class="empty">No F&amp;O scan yet. Run <code>python tools/fno_scanner.py</code>.</div>'; return; }
+
+  const tbl = (items, label, color) => {
+    if(!items || !items.length) return `<div class="tiny" style="margin-bottom:14px"><b>${label}</b>: no setups matched.</div>`;
+    return `<div class="tiny" style="margin:0 0 6px;color:${color}"><b>${label}</b> (${items.length})</div>
+      <table style="margin-bottom:16px"><thead><tr>
+        <th>Symbol</th><th>LTP</th><th>Chg</th><th>Score</th><th>Setup</th><th>Stop hint</th>
+      </tr></thead><tbody>${items.map(i=>`<tr>
+        <td><b>${esc(i.symbol)}</b></td><td>${fmt(i.ltp)}</td>
+        <td class="${cls(i.chg_pct)}">${pct(i.chg_pct)}</td>
+        <td>${i.score}</td>
+        <td>${(i.setup||'').split(',').filter(Boolean).map(t=>`<span class="tag">${esc(t.replace(/_/g,' '))}</span>`).join('')}</td>
+        <td>${fmt(i.levels && i.levels.stop_hint)}</td>
+      </tr>`).join('')}</tbody></table>`;
+  };
+
+  el.innerHTML = `<div class="tiny" style="margin-bottom:10px">${esc(w.scanned||0)} F&amp;O stocks scanned · bhavcopy session ${esc(w.session||'-')}</div>` +
+    tbl(w.long, 'LONG / bullish', 'var(--green)') +
+    tbl(w.short, 'SHORT / bearish', 'var(--red)') +
+    `<div class="tiny">Same indicator logic as the Nifty 100 scanner, mirrored for shorts. A stock is never listed on both sides.</div>`;
 }
 
 /* ---------- market ---------- */
@@ -414,193 +424,8 @@ function renderScan(){
     <div class="tiny" style="margin-top:10px">${esc(w.data_note||'')}</div>`;
 }
 
-/* ---------- calculators ---------- */
-function calcSize(){
-  const cap = +document.getElementById('psCap').value || 0;
-  const riskPct = +document.getElementById('psRisk').value || 0;
-  const entry = +document.getElementById('psEntry').value || 0;
-  const stop = +document.getElementById('psStop').value || 0;
-  const target = +document.getElementById('psTarget').value || 0;
-  const lev = Math.max(1, +document.getElementById('psLev').value || 1);
-  const out = document.getElementById('psOut');
-
-  const riskPerShare = Math.abs(entry - stop);
-  const riskAmount = cap * riskPct / 100;
-
-  if(!entry || !stop || riskPerShare <= 0 || !riskAmount){
-    out.innerHTML = 'Entry, stop and a non-zero stop distance are required.';
-    return;
-  }
-  const byRisk = Math.floor(riskAmount / riskPerShare);
-  const byCapital = Math.floor((cap * lev) / entry);
-  const qty = Math.min(byRisk, byCapital);
-  const rr = target ? (Math.abs(target - entry) / riskPerShare) : null;
-  const risked = qty * riskPerShare;
-
-  out.innerHTML = `
-    <div class="kv"><span>Risk budget (${riskPct}% of capital)</span><b>Rs ${fmt(riskAmount,0)}</b></div>
-    <div class="kv"><span>Risk per share</span><b>Rs ${fmt(riskPerShare)}</b></div>
-    <div class="kv"><span>Qty by risk</span><b>${byRisk}</b></div>
-    <div class="kv"><span>Qty by capital${lev>1?' x'+lev:''}</span><b>${byCapital}</b></div>
-    <div class="kv"><span><b>Position size</b></span><b style="color:var(--green)">${qty} shares</b></div>
-    <div class="kv"><span>Capital used</span><b>Rs ${fmt(qty*entry,0)}</b></div>
-    <div class="kv"><span>Actual risk at stop</span><b class="down">Rs ${fmt(risked,0)}</b></div>
-    ${rr ? `<div class="kv"><span>R:R to target</span><b class="${rr>=2?'up':'amber'}">1 : ${rr.toFixed(2)}</b></div>
-            <div class="kv"><span>Reward if target hits</span><b class="up">Rs ${fmt(qty*Math.abs(target-entry),0)}</b></div>` : ''}
-    ${qty === 0 ? '<div class="tiny" style="color:var(--amber);margin-top:8px">Too small for this stop - widening capital or risking more is not the fix. Skip the trade.</div>' : ''}`;
-}
-
-function calcExpectancy(){
-  const win = (+document.getElementById('exWin').value || 0) / 100;
-  const winR = +document.getElementById('exWinR').value || 0;
-  const lossR = +document.getElementById('exLossR').value || 0;
-  const n = +document.getElementById('exN').value || 0;
-  const out = document.getElementById('exOut');
-
-  const exp = (win * winR) - ((1 - win) * lossR);
-  const verdict = exp > 0.2 ? ['Solid edge', 'var(--green)']
-                : exp > 0 ? ['Thin edge - costs may eat it', 'var(--amber)']
-                : ['Negative - this loses money over time', 'var(--red)'];
-  out.innerHTML = `
-    <div class="kv"><span>Expectancy per trade</span><b style="color:${verdict[1]}">${exp.toFixed(2)} R</b></div>
-    <div class="kv"><span>Per 100 trades</span><b>${(exp*100).toFixed(1)} R</b></div>
-    <div class="kv"><span>Expected monthly (${n} trades)</span><b>${(exp*n).toFixed(1)} R</b></div>
-    <div class="kv"><span>Verdict</span><b style="color:${verdict[1]}">${verdict[0]}</b></div>
-    <div class="tiny" style="margin-top:8px">Break-even win rate at this R:R is
-      ${((lossR/(winR+lossR))*100).toFixed(1)}%. Brokerage, STT and slippage are not included - subtract them from every win.</div>`;
-}
-
-/* ---------- checklist ---------- */
-const CHECKS = [
-  'Market context checked (nse-trader-market) - I know if this is risk-on or risk-off',
-  'Setup is one I have tested and can name in one sentence',
-  'Entry trigger is defined, not "it looks strong"',
-  'Stop is set from structure/ATR - not from how much I want to lose',
-  'Target gives at least 2R',
-  'Position size calculated from the stop distance (nse-trader-budget)',
-  'Risk is within my daily loss cap and trade count',
-  'No major event/results in the next 24 hours for this stock',
-  'Risk check passed (nse-trader-risk) before the order ticket'
-];
-
-function renderChecklist(){
-  const saved = JSON.parse(localStorage.getItem('nse-checklist') || '{}');
-  document.getElementById('checklist').innerHTML = CHECKS.map((c,i) => `
-    <label class="chk ${saved[i]?'done':''}" id="chk${i}">
-      <input type="checkbox" ${saved[i]?'checked':''} onchange="toggleChk(${i}, this.checked)" />
-      <span>${esc(c)}</span>
-    </label>`).join('');
-  updateChkCount();
-}
-function toggleChk(i, on){
-  const saved = JSON.parse(localStorage.getItem('nse-checklist') || '{}');
-  saved[i] = on; localStorage.setItem('nse-checklist', JSON.stringify(saved));
-  document.getElementById('chk'+i).classList.toggle('done', on);
-  updateChkCount();
-}
-function updateChkCount(){
-  const saved = JSON.parse(localStorage.getItem('nse-checklist') || '{}');
-  const done = CHECKS.filter((_,i)=>saved[i]).length;
-  document.getElementById('chkCount').innerHTML =
-    `${done}/${CHECKS.length} complete` +
-    (done === CHECKS.length ? ' - <span class="up">all clear, take the trade or pass on it</span>' : '');
-}
-function resetChecklist(){
-  localStorage.removeItem('nse-checklist'); renderChecklist();
-}
-
-/* ---------- journal ---------- */
-const jKey = 'nse-journal';
-const getTrades = () => JSON.parse(localStorage.getItem(jKey) || '[]');
-const setTrades = t => localStorage.setItem(jKey, JSON.stringify(t));
-
-function addTrade(){
-  const t = {
-    date: document.getElementById('jDate').value,
-    symbol: (document.getElementById('jSym').value || '').toUpperCase().trim(),
-    entry: +document.getElementById('jEntry').value || 0,
-    stop: +document.getElementById('jStop').value || 0,
-    exit: +document.getElementById('jExit').value || 0,
-    qty: +document.getElementById('jQty').value || 0
-  };
-  if(!t.symbol || !t.entry || !t.stop || !t.exit || !t.qty){
-    alert('Symbol, entry, stop, exit and qty are all required.'); return;
-  }
-  const arr = getTrades(); arr.unshift(t); setTrades(arr);
-  ['jSym','jEntry','jStop','jExit','jQty'].forEach(id => document.getElementById(id).value = '');
-  renderJournal();
-}
-
-function renderJournal(){
-  const trades = getTrades();
-  const stats = document.getElementById('jStats');
-  const list = document.getElementById('jList');
-
-  if(!trades.length){
-    stats.innerHTML = 'No trades logged yet. Log 30 trades and the stats below start telling you something real.';
-    list.innerHTML = ''; return;
-  }
-
-  let wins = 0, totalR = 0, grossP = 0, grossL = 0;
-  const rows = trades.map(t => {
-    const risk = Math.abs(t.entry - t.stop) * t.qty;
-    const pnl = (t.exit - t.entry) * t.qty;
-    const r = risk ? pnl / risk : 0;
-    if(pnl > 0){ wins++; grossP += pnl; } else { grossL += Math.abs(pnl); }
-    totalR += r;
-    return { ...t, risk, pnl, r };
-  });
-
-  const winRate = wins / trades.length * 100;
-  const avgR = totalR / trades.length;
-  const pf = grossL ? grossP / grossL : (grossP > 0 ? Infinity : 0);
-
-  stats.innerHTML = `
-    <div class="kv"><span>Trades logged</span><b>${trades.length}</b></div>
-    <div class="kv"><span>Win rate</span><b>${winRate.toFixed(1)}%</b></div>
-    <div class="kv"><span>Average R</span><b class="${avgR>0?'up':'down'}">${avgR.toFixed(2)} R</b></div>
-    <div class="kv"><span>Total R</span><b class="${totalR>0?'up':'down'}">${totalR.toFixed(2)} R</b></div>
-    <div class="kv"><span>Net P&amp;L</span><b class="${grossP-grossL>0?'up':'down'}">Rs ${fmt(grossP-grossL,0)}</b></div>
-    <div class="kv"><span>Profit factor</span><b>${pf===Infinity?'-':pf.toFixed(2)}</b></div>`;
-
-  list.innerHTML = `<table><thead><tr>
-      <th>Date</th><th>Symbol</th><th>Entry</th><th>Exit</th><th>Qty</th><th>P&amp;L</th><th>R</th>
-    </tr></thead><tbody>${rows.map(t => `<tr>
-      <td class="tiny">${esc(t.date||'-')}</td>
-      <td><b>${esc(t.symbol)}</b></td>
-      <td>${fmt(t.entry)}</td>
-      <td>${fmt(t.exit)}</td>
-      <td>${t.qty}</td>
-      <td class="${cls(t.pnl)}">${fmt(t.pnl,0)}</td>
-      <td class="${cls(t.r)}">${t.r.toFixed(2)}</td>
-    </tr>`).join('')}</tbody></table>`;
-}
-
-function exportCsv(){
-  const trades = getTrades();
-  if(!trades.length){ alert('Nothing to export.'); return; }
-  const head = 'date,symbol,entry,stop,exit,qty,pnl,r_multiple\n';
-  const body = trades.map(t => {
-    const risk = Math.abs(t.entry - t.stop) * t.qty;
-    const pnl = (t.exit - t.entry) * t.qty;
-    return [t.date, t.symbol, t.entry, t.stop, t.exit, t.qty, pnl.toFixed(0),
-            risk ? (pnl/risk).toFixed(2) : '0'].join(',');
-  }).join('\n');
-  const blob = new Blob([head + body], {type:'text/csv'});
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'nse-trade-journal.csv';
-  a.click();
-}
-
 /* ---------- init ---------- */
-['psCap','psRisk','psEntry','psStop','psTarget','psLev'].forEach(id =>
-  document.getElementById(id).addEventListener('input', calcSize));
-['exWin','exWinR','exLossR','exN'].forEach(id =>
-  document.getElementById(id).addEventListener('input', calcExpectancy));
-
-document.getElementById('jDate').value = new Date().toISOString().slice(0,10);
-renderChecklist(); calcSize(); calcExpectancy(); renderJournal(); load();
+load();
 </script>
 </body>
 </html>
