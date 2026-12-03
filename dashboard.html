@@ -471,13 +471,14 @@ function renderScan(){
 }
 
 /* ---------- live feed ---------- */
+// The 5-minute snapshot is deployed with the site (reports/live/live.json), so
+// the page reads it from the same origin that served it. The old
+// raw.githubusercontent fallback pointed at a branch Pages never published.
 const LIVE_LOCAL = 'reports/live/live.json';
-const LIVE_REMOTE = 'https://raw.githubusercontent.com/mitrasumanta1986/nse-day-trader-skill/live-data/reports/live/live.json';
 
 async function loadLive(){
   let d = null;
-  try { d = await fetchJson(LIVE_LOCAL); }
-  catch(e){ try { d = await fetchJson(LIVE_REMOTE); } catch(_){ } }
+  try { d = await fetchJson(LIVE_LOCAL); } catch(e){ }
   if(!d){ if(S.market) renderIndexFallback(S.market); return false; }
   renderLive(d);
   return true;
@@ -515,14 +516,37 @@ function renderIndexFallback(m){
   document.getElementById('indexCards').innerHTML = cards.join('');
 }
 
+/* ---------- fresh build check ---------- */
+// Pages serves HTML with a 10-minute cache, so an ordinary reload can hand back
+// the previous dashboard. The deploy stamps this file with a hash of its own
+// source; when build.json carries a different hash the page reloads once
+// against a query string the CDN has never seen, which pulls the new HTML.
+const BUILD_STAMP = '__BUILD_STAMP__';
+
+async function checkBuild(){
+  if(BUILD_STAMP.indexOf('__') === 0) return;   // opened from disk, not deployed
+  let b;
+  try { b = await fetchJson('build.json'); } catch(e){ return; }
+  if(!b || !b.site || b.site === BUILD_STAMP) return;
+  try {
+    if(sessionStorage.getItem('buildReload') === b.site) return;  // reload once
+    sessionStorage.setItem('buildReload', b.site);
+  } catch(e){}
+  const u = new URL(location.href);
+  u.searchParams.set('v', b.site);
+  location.replace(u.toString());
+}
+
 /* ---------- init ---------- */
 const every = (fn, ms) => setInterval(() => { if(!document.hidden) fn(); }, ms);
 
 load();
 loadLive();
+checkBuild();
 every(loadLive, 60 * 1000);          // quotes: every minute
+every(checkBuild, 60 * 1000);        // new deploy: reload into it
 every(load, 5 * 60 * 1000);          // full reports: every 5 minutes
-document.addEventListener('visibilitychange', () => { if(!document.hidden){ loadLive(); } });
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ loadLive(); checkBuild(); } });
 </script>
 </body>
 </html>

@@ -22,6 +22,40 @@ long/short scan and the watchlist news monitor, then redeploys the site.
 
 Pages: dashboard (`index.html`) · news (`news.html`)
 
+The live index snapshot (`reports/live/live.json`) is rebuilt every 5 minutes and deployed with
+the site, so the dashboard reads it from the same origin — no side branch, no CDN fallback.
+
+---
+
+## Scheduling (why it may look stale)
+
+GitHub's `schedule:` trigger is best-effort. Under load it delays runs and **silently drops**
+them — a dropped run leaves no failed entry in the Actions tab. If the dashboard has not moved
+for a while, check that runs exist at all:
+
+```bash
+gh run list --event schedule --limit 10
+gh api repos/OWNER/REPO/actions/workflows --jq '.workflows[] | [.name,.state] | @tsv'
+```
+
+A `state` starting with `disabled` means GitHub switched the workflow off (60 days without
+repository activity, or a manual disable) — re-enable it from the Actions tab.
+
+For a refresh you can actually rely on, trigger the workflow from a cron you control:
+
+```bash
+# 1. Fine-grained PAT for this repo with "Actions: Read and write"
+export GH_DISPATCH_TOKEN=github_pat_...
+
+# 2. Any where: this machine, a VPS, a cloud scheduler, a phone cron app
+*/5 3-10 * * 1-5  /path/to/repo/tools/dispatch_workflow.sh live.yml
+15 3,10 * * 1-5  /path/to/repo/tools/dispatch_workflow.sh daily.yml
+```
+
+On Windows, `tools/dispatch_workflow.bat` is the Task Scheduler entry point. Because the
+schedule there is crontab syntax, adapt the times to whatever your scheduler expects (all times
+above are UTC).
+
 ---
 
 ## Quick start (local)

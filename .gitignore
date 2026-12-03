@@ -13,5 +13,8 @@ __pycache__/
 # scratch
 dom.html
 
+# workflow build output (_site is assembled at deploy time)
+_site/
+
 # stray default output folder
 nse-trader/

@@ -67,12 +67,15 @@ jobs:
           echo "tickers: $TICKERS"
           python .agents/skills/nse-trader-news/scripts/news.py --tickers "$TICKERS" --hours 72 --out reports/news
 
+      # reports/live/ is gitignored, so a fresh snapshot has to be taken here
+      # too or this deploy would drop the live panel the 5-minute job published.
+      - name: Live snapshot
+        continue-on-error: true
+        run: python tools/live_snapshot.py
+
       - name: Assemble site
         run: |
-          mkdir -p _site
-          cp dashboard.html _site/index.html
-          cp news.html _site/news.html
-          if [ -d reports ]; then cp -r reports _site/reports; fi
+          bash tools/assemble_site.sh
           ls -R _site | head -40
 
       - uses: actions/upload-pages-artifact@v3

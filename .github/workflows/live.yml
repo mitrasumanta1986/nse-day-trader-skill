@@ -2,24 +2,27 @@ name: Live feed (5 min)
 
 on:
   schedule:
-    # Every 5 minutes, 08:30-16:25 IST, Mon-Fri (03:30-10:55 UTC)
-    - cron: "*/5 3-10 * * 1-5"
+    # Every 5 minutes, 08:30-16:25 IST, Mon-Fri (03:30-10:55 UTC).
+    # Started at :02 rather than :00 - GitHub drops or delays runs queued on the
+    # hour far more often than ones a couple of minutes off it.
+    - cron: "2-57/5 3-10 * * 1-5"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
+  pages: write
+  id-token: write
 
+# Same group as daily.yml: two Pages deploys must never overlap.
 concurrency:
-  group: live-feed
-  cancel-in-progress: true
+  group: pages
+  cancel-in-progress: false
 
 jobs:
-  snapshot:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
 
       - uses: actions/setup-python@v5
         with:
@@ -28,15 +31,25 @@ jobs:
       - name: Snapshot indices
         run: python tools/live_snapshot.py
 
-      - name: Publish snapshot branch
+      # The snapshot ships inside the site itself, so the dashboard reads
+      # reports/live/live.json from its own origin. The old live-data branch was
+      # never published by Pages, and the raw.githubusercontent fallback was a
+      # 5-minute-cached 404 path that lagged the market.
+      - name: Assemble site
         run: |
-          mkdir -p /tmp/live/reports/live
-          cp reports/live/live.json /tmp/live/reports/live/live.json
-          cd /tmp/live
-          git init -q
-          git checkout -q -b live-data
-          git add -A
-          git -c user.name="github-actions[bot]" \
-              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
-              commit -qm "live snapshot $(date -u +%H:%MZ)"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" live-data
+          bash tools/assemble_site.sh
+          ls -R _site | head -40
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
