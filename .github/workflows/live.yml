@@ -65,7 +65,6 @@ jobs:
           python tools/fii_all.py --out ci/fii || true
           python tools/merge_report.py ci/fii/fii.json reports/fii/fii.json fno.derived,cash.net_cr
           python tools/market_note.py || true
-          python tools/merge_report.py reports/analysis/note.json reports/analysis/note.json lines
 
       # The 100-stock daily scan is the heaviest call on NSE, so it still only
       # runs once a day, after 16:15 IST, instead of keeping a second schedule

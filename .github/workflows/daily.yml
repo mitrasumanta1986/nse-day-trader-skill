@@ -52,7 +52,6 @@ jobs:
         continue-on-error: true
         run: |
           python tools/market_note.py || true
-          python tools/merge_report.py reports/analysis/note.json reports/analysis/note.json lines
 
       - name: F&O long and short scan
         continue-on-error: true
