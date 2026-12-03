@@ -39,9 +39,14 @@ jobs:
       # rather than clock minutes keeps the cadence honest when the self-queued
       # runs drift off the cron grid.
       - name: Intraday panels (F&O, index options, watchlist news)
-        if: ${{ github.run_number % 3 == 0 }}
         continue-on-error: true
         run: |
+          # GitHub's expression language has no modulo operator, so the every-
+          # third-run check has to live in the shell.
+          if [ $(( ${{ github.run_number }} % 3 )) -ne 0 ]; then
+            echo "run ${{ github.run_number }} is not a 15-minute slot, skipping intraday panels"
+            exit 0
+          fi
           python tools/option_chain.py --out ci/options || true
           python tools/merge_report.py ci/options/options.json reports/options/options.json indices
           python tools/fno_scanner.py --top 10 --out ci/fno || true
@@ -132,5 +137,16 @@ jobs:
             sleep 18000
           fi
 
-          gh workflow run live.yml --ref master
-          echo "queued https://github.com/${{ github.repository }}/actions/workflows/live.yml"
+          # Retry: if this call fails the chain stops, so a transient API error
+          # must not end it. A duplicate dispatch is harmless, the concurrency
+          # group replaces the pending run.
+          for attempt in 1 2 3; do
+            if gh workflow run live.yml --ref master; then
+              echo "queued https://github.com/${{ github.repository }}/actions/workflows/live.yml"
+              exit 0
+            fi
+            echo "dispatch attempt $attempt failed, retrying"
+            sleep 30
+          done
+          echo "::error::could not queue the next run; the feed has stopped"
+          exit 1
