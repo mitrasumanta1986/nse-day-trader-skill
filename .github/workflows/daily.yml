@@ -73,6 +73,15 @@ jobs:
         continue-on-error: true
         run: python tools/live_snapshot.py
 
+      # Keep whichever copy of each report is newer: a step above that failed
+      # leaves the committed report in place, and this stops it from publishing
+      # over the fresher panel the 5-minute job already deployed.
+      - name: Keep the newer published panels
+        continue-on-error: true
+        env:
+          SITE_BASE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: python tools/keep_published.py
+
       - name: Assemble site
         run: |
           bash tools/assemble_site.sh

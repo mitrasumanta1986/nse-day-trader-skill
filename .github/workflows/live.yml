@@ -74,6 +74,15 @@ jobs:
           python tools/market_note.py || true
           python tools/merge_report.py reports/analysis/note.json reports/analysis/note.json lines
 
+      # The intraday panels are only rebuilt on one run in three, and every run
+      # starts from a fresh checkout, so without this the two runs in between
+      # would publish the committed reports again and undo the fresh ones.
+      - name: Keep the newer published panels
+        continue-on-error: true
+        env:
+          SITE_BASE: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: python tools/keep_published.py
+
       # The snapshot ships inside the site itself, so the dashboard reads
       # reports/live/live.json from its own origin. The old live-data branch was
       # never published by Pages, and the raw.githubusercontent fallback was a
