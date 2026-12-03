@@ -66,17 +66,26 @@ jobs:
           python tools/merge_report.py ci/fii/fii.json reports/fii/fii.json fno.derived,cash.net_cr
           python tools/market_note.py || true
 
-      # The 100-stock daily scan is the heaviest call on NSE, so it still only
-      # runs once a day, after 16:15 IST, instead of keeping a second schedule
-      # that has to fire on its own. The window is wide because chained runs
-      # drift off the cron grid, so this may repeat a few times before the chain
-      # reaches the next day.
-      - name: Daily scan (Nifty 100)
+      # The 100-stock scan costs about 45 seconds, so it follows the panels
+      # every sixth run (~30 minutes) rather than every third - that keeps the
+      # watchlist moving through the session without doubling the Yahoo load.
+      - name: Intraday scan (Nifty 100)
+        continue-on-error: true
+        run: |
+          if [ $(( ${{ github.run_number }} % 6 )) -ne 0 ]; then
+            echo "run ${{ github.run_number }} is not a 30-minute slot, skipping the scan"
+            exit 0
+          fi
+          python .agents/skills/nse-trader-scanner/scripts/scan.py --mode daily --universe nifty100 --top 15 --out reports/scan || true
+
+      # A last scan after the close fixes the day's closing setups, in a window
+      # wide enough that chained runs drifting off the cron grid still hit it.
+      - name: Post-close scan (Nifty 100)
         continue-on-error: true
         run: |
           IST_HM=$(TZ=Asia/Kolkata date +%H%M)
           if [ "$IST_HM" -lt 1615 ] || [ "$IST_HM" -gt 1630 ]; then
-            echo "not the post-close slot ($IST_HM IST), skipping the daily scan"
+            echo "not the post-close slot ($IST_HM IST), skipping the closing scan"
             exit 0
           fi
           python .agents/skills/nse-trader-scanner/scripts/scan.py --mode daily --universe nifty100 --top 15 --out reports/scan || true

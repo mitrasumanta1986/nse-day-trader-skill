@@ -26,7 +26,7 @@ REPORTS = (
     ("reports/fno/watchlist.json", "generated_ist"),
     ("reports/news/news.json", "generated_ist"),
     ("reports/market/market.json", "generated_ist"),
-    ("reports/scan/scan.json", "generated_ist"),
+    ("reports/scan/watchlist.json", "generated_ist"),
     ("reports/fii/fii.json", "generated_ist"),
     ("reports/analysis/note.json", "generated_ist"),
 )
