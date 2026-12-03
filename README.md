@@ -23,8 +23,8 @@ the site, so the dashboard reads it from the same origin — no side branch, no 
 | Panel | Refresh |
 |---|---|
 | Live indices | every 5 minutes |
-| Index options, F&O long/short, watchlist news | every third run (about 15 minutes) |
-| Market overview, Nifty 100 scan, FII/DII, analysis note | after 16:15 IST, once the session closes |
+| Index options, F&O long/short, watchlist news, market overview, FII/DII, analysis note | every third run (about 15 minutes) |
+| Nifty 100 scan | after 16:15 IST, once the session closes |
 
 The slower panels are keyed off the run count rather than the clock because the self-queued
 runs drift off the cron grid. Each deploy keeps whichever copy of a report is newer, so a run
