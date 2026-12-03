@@ -1,0 +1,5 @@
+GitHub's schedule trigger is not firing for this repository, so each "Live feed"
+run queues the next one itself (see the keepalive job in .github/workflows/live.yml).
+
+Delete this file and push to stop the loop. Any run already queued then exits
+without queueing another, so the pipeline stops within one cycle.

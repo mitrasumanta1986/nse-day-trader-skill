@@ -12,6 +12,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: write
 
 # Same group as daily.yml: two Pages deploys must never overlap.
 concurrency:
@@ -30,6 +31,44 @@ jobs:
 
       - name: Snapshot indices
         run: python tools/live_snapshot.py
+
+      # These panels used to live only in daily.yml, which needs a run to happen
+      # at 08:45 and 16:15 IST. Hitting NSE with a 218-stock F&O scan every 5
+      # minutes would get us throttled, so do the heavy ones on the :02/:17/:32/
+      # :47 slots and leave the index snapshot on every run.
+      - name: Intraday panels (F&O, index options, watchlist news)
+        continue-on-error: true
+        run: |
+          MIN=$(date -u +%M)
+          case "$MIN" in
+            02|17|32|47) ;;
+            *) echo "not a 15-minute slot ($MIN), skipping intraday panels"; exit 0 ;;
+          esac
+          python tools/option_chain.py --out ci/options || true
+          python tools/merge_report.py ci/options/options.json reports/options/options.json indices
+          python tools/fno_scanner.py --top 10 --out ci/fno || true
+          python tools/merge_report.py ci/fno/watchlist.json reports/fno/watchlist.json long,short
+          TICKERS=$(python tools/watchlist_tickers.py)
+          echo "tickers: $TICKERS"
+          python .agents/skills/nse-trader-news/scripts/news.py --tickers "$TICKERS" --hours 72 --out reports/news || true
+
+      # The daily reports only change once a session closes, so regenerate them
+      # in the first slot after 16:15 IST instead of keeping a second schedule
+      # that has to fire on its own.
+      - name: Daily panels (market, scan, FII/DII, note)
+        continue-on-error: true
+        run: |
+          IST_HM=$(TZ=Asia/Kolkata date +%H%M)
+          if [ "$IST_HM" -lt 1615 ] || [ "$IST_HM" -gt 1625 ]; then
+            echo "not the post-close slot ($IST_HM IST), skipping daily panels"
+            exit 0
+          fi
+          python .agents/skills/nse-trader-market/scripts/market.py --universe nifty100 --out reports/market || true
+          python .agents/skills/nse-trader-scanner/scripts/scan.py --mode daily --universe nifty100 --top 15 --out reports/scan || true
+          python tools/fii_all.py --out ci/fii || true
+          python tools/merge_report.py ci/fii/fii.json reports/fii/fii.json fno.derived,cash.net_cr
+          python tools/market_note.py || true
+          python tools/merge_report.py reports/analysis/note.json reports/analysis/note.json lines
 
       # The snapshot ships inside the site itself, so the dashboard reads
       # reports/live/live.json from its own origin. The old live-data branch was
@@ -53,3 +92,46 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # GitHub silently drops this repo's schedule trigger (zero schedule-event runs
+  # in the action history), so every run queues the next one itself. To stop the
+  # loop, delete .github/live-loop or set the LIVE_LOOP repository variable to
+  # "off"; the run that is already queued then stops without queueing another.
+  keepalive:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Queue the next run
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ ! -f .github/live-loop ]; then
+            echo "loop disabled: .github/live-loop is missing"
+            exit 0
+          fi
+          if [ "${{ vars.LIVE_LOOP }}" = "off" ]; then
+            echo "loop disabled: LIVE_LOOP=off"
+            exit 0
+          fi
+
+          DOW=$(TZ=Asia/Kolkata date +%u)
+          HM=$(TZ=Asia/Kolkata date +%H%M)
+          if [ "$DOW" -le 5 ] && [ "$HM" -ge 0830 ] && [ "$HM" -le 1630 ]; then
+            # Market hours: land roughly on the next 5-minute boundary.
+            echo "market hours ($HM IST): queueing the next 5-minute run"
+            sleep 240
+          else
+            # Outside market hours the panel does not move, so keep the chain
+            # alive cheaply rather than polling all night.
+            echo "outside market hours ($HM IST): queueing in 5 hours"
+            sleep 18000
+          fi
+
+          gh workflow run live.yml --ref master
+          echo "queued https://github.com/${{ github.repository }}/actions/workflows/live.yml"
