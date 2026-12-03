@@ -12,26 +12,23 @@ buy/sell advice. NSE data can be delayed — confirm prices with your broker.
 
 **https://mitrasumanta1986.github.io/nse-day-trader-skill/**
 
-Published by GitHub Actions and refreshed automatically on NSE trading days:
-
-- **16:15 IST** — after market close
-- **08:45 IST** — before market open
-
-It runs the market report, Nifty 100 scan, FII/DII cash + F&O, index option analytics, the F&O
-long/short scan and the watchlist news monitor, then redeploys the site.
+Published by GitHub Actions and refreshed automatically on NSE trading days. One workflow
+(`live.yml`) rebuilds every panel and redeploys the site, and each run queues the next one.
 
 Pages: dashboard (`index.html`) · news (`news.html`)
 
 The live index snapshot (`reports/live/live.json`) is rebuilt every 5 minutes and deployed with
 the site, so the dashboard reads it from the same origin — no side branch, no CDN fallback.
 
-`live.yml` also refreshes the other panels, so nothing depends on a second schedule firing:
-
 | Panel | Refresh |
 |---|---|
 | Live indices | every 5 minutes |
-| Index options, F&O long/short, watchlist news | every 15 minutes (:02/:17/:32/:47) |
-| Market overview, Nifty 100 scan, FII/DII, analysis note | once, in the first slot after 16:15 IST |
+| Index options, F&O long/short, watchlist news | every third run (about 15 minutes) |
+| Market overview, Nifty 100 scan, FII/DII, analysis note | after 16:15 IST, once the session closes |
+
+The slower panels are keyed off the run count rather than the clock because the self-queued
+runs drift off the cron grid. Each deploy keeps whichever copy of a report is newer, so a run
+that skips the heavy scan never publishes yesterday's panel over a fresh one.
 
 ---
 
